@@ -78,7 +78,7 @@ Record each finding in the log as a table row:
 ```markdown
 | Finding | State | Rationale |
 |---|---|---|
-| XD-FACT total fee | scoped-in | Plan table corrected to the SOW figure |
+| XD-FACT total fee = 120,000 / 125,000 | scoped-in | Plan table corrected to the SOW figure |
 | XD-JUDGED fee-basis | open | SOW says time and materials; plan says fixed fee |
 ```
 
