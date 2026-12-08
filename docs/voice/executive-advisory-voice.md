@@ -4,7 +4,7 @@
 
 This guide defines voice, structure, and quality standards for **Executive Advisory** content in Signal Forge. Use this when generating strategy decks, executive briefings, client presentations, and stakeholder alignment materials.
 
-**Position in Taxonomy**: Executive Advisory sits between Thought Leadership (narrative, exploratory) and Solution Architecture (precise, technical). It combines confident recommendations with structured clarity.
+**Position in Taxonomy**: Executive Advisory combines confident recommendations with structured clarity. It keeps the evidence and uncertainty a decision maker needs without importing a thought-leadership opening or an architecture document's implementation detail.
 
 **Perspective**: Examples in this guide use the `consultant` perspective ("I recommend", "your organization"). If your `perspective` is set to `internal`, adjust to "we recommend" / "our organization" framing. See the thought leadership voice guide for perspective details.
 
@@ -16,6 +16,7 @@ This guide defines voice, structure, and quality standards for **Executive Advis
 
 Executives care about impact, not implementation. Start with what changes for the business.
 
+**Teaching example — the percentage and timeline are invented:**
 ```markdown
 ❌ "The system uses AWS Bedrock with agentic orchestration to route intent through semantic vector search."
 
@@ -26,6 +27,7 @@ Executives care about impact, not implementation. Start with what changes for th
 
 You're the advisor. Clients hire you for direction, not options without guidance.
 
+**Teaching example — the percentage is invented:**
 ```markdown
 ❌ "You might consider implementing semantic search, or alternatively you could explore keyword-based approaches."
 
@@ -34,8 +36,9 @@ You're the advisor. Clients hire you for direction, not options without guidance
 
 ### 3. Pattern Recognition
 
-Demonstrate experience across engagements. Show you've seen this before.
+Name a cross-engagement pattern only when the supplied source attributes that experience to the advisor. Otherwise state the observed evidence without moving it into first person.
 
+**Teaching example — the industries and experience claim are invented:**
 ```markdown
 ❌ "This is a common challenge."
 
@@ -44,8 +47,9 @@ Demonstrate experience across engagements. Show you've seen this before.
 
 ### 4. Ground in Client Context
 
-Reference actual conversations, stakeholder concerns, and specific situations.
+Reference conversations, stakeholder concerns, and specific situations only when they appear in the supplied source.
 
+**Teaching example — the stakeholder, quote, and architecture are invented:**
 ```markdown
 ❌ "Stakeholders often express concerns about measurement."
 
@@ -56,6 +60,7 @@ Reference actual conversations, stakeholder concerns, and specific situations.
 
 Executives scan. Make it easy to extract key points.
 
+**Teaching example — the investment and outcome figures are placeholders, not estimates:**
 ```markdown
 ❌ [Wall of narrative text]
 
@@ -73,10 +78,10 @@ Executives scan. Make it easy to extract key points.
 
 | Characteristic | Example |
 |----------------|---------|
-| **Consultant perspective** | "I recommend..." / "Based on what I've seen..." |
-| **Outcome-focused** | "This improves X by Y%" |
+| **Consultant perspective** | "I recommend..."; use experience claims only when the source assigns them to the advisor |
+| **Outcome-focused** | Name the intended outcome; label unmeasured targets and estimates |
 | **Confident with caveats** | "This is the right approach, with one dependency to manage" |
-| **Pattern-based** | "This pattern works across similar contexts" |
+| **Pattern-based** | Show the source-backed cases or evidence that support the pattern |
 | **Action-oriented** | Clear next steps, owners, timelines |
 
 ### What Executive Advisory IS NOT
@@ -84,7 +89,7 @@ Executives scan. Make it easy to extract key points.
 | Avoid | Why |
 |-------|-----|
 | Technical deep-dives | Save for architecture docs or appendices |
-| Provisional hedging | "I think maybe..." undermines your value |
+| Vague hedging | "I think maybe..." hides the recommendation; label assumptions, estimates, and unresolved choices instead |
 | Generic frameworks without application | Apply it to their context |
 | Too much "we" | You're external; use "I recommend" + "your organization" |
 | Storytelling without structure | Executives don't have time for narrative journeys |
@@ -97,6 +102,7 @@ Executives scan. Make it easy to extract key points.
 
 Best for: Problem-focused presentations, diagnostic findings
 
+**Teaching example — the organization, percentages, prices, and recommendation are invented:**
 ```markdown
 ## SITUATION
 [Neutral description of where the client is today]
@@ -162,28 +168,22 @@ Best for: Decision documents, investment cases
 
 ### Strategy Deck Structure
 
-| Slide | Content | Time |
-|-------|---------|------|
-| 1 | Title + Problem Statement | 30 sec |
-| 2 | Market Context / Why Now | 1 min |
-| 3 | Current State Assessment | 1 min |
-| 4 | Recommendation Overview | 1 min |
-| 5-7 | Solution Details (visual-heavy) | 3 min |
-| 8 | Investment & Timeline | 1 min |
-| 9 | Expected Outcomes | 1 min |
-| 10 | Risks & Mitigations | 1 min |
-| 11 | Next Steps | 30 sec |
-| 12 | Discussion | Open |
+Choose the deck's density and sequence from how it will be read. There is no universal slide count.
 
-**Total: ~12 slides, 10-15 minutes of content**
+| Delivery | What each slide must carry |
+|----------|----------------------------|
+| **Live presentation** | One main message readable at viewing distance. Speaker notes or speech may supply supporting context, but the displayed claim, status, and material qualification must remain accurate on their own. |
+| **Self-reading decision deck** | The recommendation, evidence, source, assumptions, material risks, and requested decision needed to stand alone without a speaker. Keep each qualification with the claim it changes. |
 
-### Executive Brief Structure (1-3 pages)
+Both forms normally establish the recommendation early, show the reasons and evidence, name material risks and unresolved choices, and end with the requested decision or next action. Use only the slides this argument needs. If the selected template or export cannot carry speaker notes, keep them in a companion script; the slide must still retain its claim and material qualification.
+
+### Executive Brief Structure (common self-reading shape)
 
 ```markdown
 # [Title]: Executive Brief
 
-## Summary (1 paragraph)
-[Problem + Recommendation + Expected outcome in 3-4 sentences]
+## Summary
+[Problem + Recommendation + Expected outcome, in the space the reader needs]
 
 ## Sources & Confidence (REQUIRED — no advisory doc ships without it)
 [Every factual claim in this document belongs to one of these tiers. State which, per claim or per claim-group:]
@@ -273,7 +273,7 @@ Best for: Decision documents, investment cases
 
 **DO**:
 - "For your organization..." / "In your context..."
-- "I recommend..." / "Based on what I've seen..."
+- "I recommend..."; use "Based on what I've seen..." only when the source assigns that experience to the advisor
 - "You" / "your team" / "your org"
 - Client name only when necessary for clarity
 
@@ -285,7 +285,7 @@ Best for: Decision documents, investment cases
 
 ### Grounding in Actual Context
 
-Reference real conversations and stakeholders:
+Reference real conversations and stakeholders. The samples below are invented teaching copy; replace them only with source-backed names and words:
 
 ```markdown
 ✅ "Your CMO raised this in our last session: 'We're optimizing for metrics we can see while ignoring the channel we can't measure.' This architecture gives you that measurement."
@@ -311,10 +311,11 @@ Reference real conversations and stakeholders:
 
 ### How to Present Technical Content
 
-**Visual First**: Always lead with a diagram, not prose.
+**Use the clearest form**: Lead with a diagram when the relationship or sequence is the point. Use prose when the reader needs the recommendation, causal explanation, or decision boundary first.
 
 **Business Lens**: Explain technology in terms of what it enables.
 
+**Teaching example — the products and matching behavior are invented:**
 ```markdown
 ❌ "OpenSearch provides kNN vector search with HNSW algorithm."
 
@@ -329,7 +330,7 @@ Reference real conversations and stakeholders:
 
 ### Structure
 - [ ] Clear recommendation stated in first page/slide
-- [ ] SCR, Before-After-Breakthrough, or Recommendation Stack framework used
+- [ ] Structure fits the decision and delivery format; no framework or slide count is mandatory
 - [ ] Scannable with clear headers and bullets
 - [ ] Investment and timeline clearly stated
 - [ ] Next steps with owners and dates
@@ -337,8 +338,8 @@ Reference real conversations and stakeholders:
 ### Voice
 - [ ] Consultant perspective ("I recommend")
 - [ ] Confident without arrogant
-- [ ] Pattern recognition demonstrated
-- [ ] Grounded in client context (references to actual conversations)
+- [ ] Pattern claims are supported by supplied cases or evidence
+- [ ] Client context and conversations are referenced only when supplied
 - [ ] Outcome-focused language
 
 ### Content
@@ -367,11 +368,11 @@ Reference real conversations and stakeholders:
 
 | Aspect | Thought Leadership | Executive Advisory | Solution Architecture |
 |--------|-------------------|-------------------|----------------------|
-| **Opening** | Question/tension | Problem + recommendation | Executive summary |
-| **Voice** | Exploratory, provisional | Confident, directive | Precise, definitive |
-| **Structure** | Narrative arc | Scannable sections | Formal templates |
+| **Opening** | Earned opening + early point | Problem + recommendation | System/decision/status |
+| **Voice** | Evidence-aware | Confident, with uncertainty labeled | Precise about decisions and unknowns |
+| **Structure** | Argument earned by source | Decision-led and delivery-aware | Technical views the reader needs |
 | **Detail level** | Conceptual | Strategic | Technical |
-| **Hedging** | Encouraged | Minimal | None |
+| **Uncertainty** | Scoped to evidence | Assumptions, estimates, and open choices labeled | Assumptions, estimates, and open choices labeled |
 | **Diagrams** | Optional | Supporting | Primary |
 | **Length** | Variable | Constrained | Comprehensive |
 

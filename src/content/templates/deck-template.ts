@@ -24,56 +24,56 @@ export const DECK_TEMPLATE: DeckStructure = {
       type: 'title',
     },
     {
-      title: 'The Tension',
+      title: 'The Point',
       content: [
-        "What's the uncomfortable truth?",
-        'What question needs answering?',
-        'Why does this matter now?',
+        'State the governing point or recommendation',
+        'Name the reader decision or job',
+        'Use only the slides this argument needs',
       ],
       type: 'section',
     },
     {
       title: 'The Context',
       content: [
-        'What prompted this?',
-        'Current state vs. desired state',
-        'Stakeholder landscape',
+        'Give only the context the point depends on',
+        'Name the current state and relevant boundary',
+        'Keep status and authorization explicit',
       ],
       type: 'content',
     },
     {
-      title: 'The Pattern',
+      title: 'The Evidence',
       content: [
-        'Pattern recognition across examples',
-        '"I\'ve noticed X across Y situations"',
-        'Evidence/data points',
+        'Put sourced evidence beside the claim it supports',
+        'Label invented examples, quotes, and numbers on this slide',
+        'Use first person only when the source assigns the experience to the author',
       ],
       type: 'content',
     },
     {
-      title: 'The Framework',
+      title: 'The Explanation',
       content: [
-        'How to think about this',
-        'Provisional approach ("Here\'s what I think—for now")',
-        'Not prescriptive, but directional',
+        'Explain cause, sequence, or trade-offs only when they help the reader',
+        'State accepted conclusions directly',
+        'Label assumptions, estimates, and unresolved choices',
       ],
       type: 'content',
     },
     {
       title: 'The Recommendations',
       content: [
-        'Clear, actionable next steps',
-        'Acknowledge trade-offs',
-        '"Your mileage may vary" language',
+        'Name the actual recommendation or next action',
+        'Keep the material trade-off with the recommendation',
+        'State what would change the recommendation',
       ],
       type: 'content',
     },
     {
-      title: 'The Questions',
+      title: 'The Decision',
       content: [
-        'What we\'re still figuring out',
-        'Open questions for discussion',
-        'Invitation to think alongside',
+        'Name the decision, owner, or next action',
+        'List only unresolved choices that affect it',
+        'For live slides, keep one visible message; for self-reading slides, include the evidence and qualifications needed without a speaker',
       ],
       type: 'conclusion',
     },
@@ -118,4 +118,3 @@ export function parseDeckFromMarkdown(markdown: string): DeckStructure {
     slides: slides, // Include all slides including title slide
   };
 }
-

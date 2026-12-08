@@ -2,17 +2,18 @@
 
 ## Purpose
 
-This document defines the three content modes Signal Forge supports, ensuring the right voice, structure, and workflow is applied to each content type. The fundamental insight: **blog voice principles optimized for thought leadership are counterproductive for technical architecture documentation**.
+This document describes writing guidance for different reader jobs. The runtime registers four modes: `thought-leadership`, `architecture`, `advisory`, and `documentation`. Internal Strategy below is an additional writing guide, not another registered mode. Each keeps the same evidence standard while changing how the reader encounters the argument.
 
 ---
 
-## The Three Content Modes
+## Content Modes and Writing Guides
 
 | Mode | Purpose | Voice | Structure | Primary Audience |
 |------|---------|-------|-----------|------------------|
 | **Thought Leadership** | Establish expertise, share insights, provoke thinking | Evidence-aware, reader-first, provisional where the evidence remains open (guide v1.8) | Argument shape earned by the source and reader job | Broad professional audience |
-| **Solution Architecture** | Document technical decisions, enable implementation | Precise, confident, reference-grade | arc42/C4, ADRs, diagrams | Technical teams, architects |
-| **Executive Advisory** | Recommend strategy, align stakeholders | Consultant voice, pattern-based | SCR, Before-After-Breakthrough | Executives, decision-makers |
+| **Solution Architecture** | Document technical decisions, enable implementation | Precise on accepted decisions; explicit about assumptions and open choices | The technical views the reader needs | Technical teams, architects |
+| **Executive Advisory** | Recommend strategy, align stakeholders | Confident, with limits labeled | Decision-led structure suited to delivery | Executives, decision-makers |
+| **Documentation** | Help readers learn, act, look up, or understand | Direct, with limits labeled | One primary Diátaxis job; see [the documentation guide](documentation-voice.md) | Readers performing the documented job |
 | **Internal Strategy** | Drive internal decisions, align teams | Direct, factual, "we/our" | Short prose + tables + bullets | Leadership, cross-functional teams |
 
 ---
@@ -67,18 +68,18 @@ or closing shape to imitate a corpus pattern.
 - Technical whitepapers (implementation-focused)
 
 ### Voice Characteristics
-Reference: `docs/solution-architecture-guide.md`
+Reference: [Solution Architecture Guide](solution-architecture-voice.md)
 
 | Principle | Application |
 |-----------|-------------|
 | Lead with conclusions | State decisions first, rationale second |
-| Be definitive | "The system uses X" not "Here's where I've landed" |
-| Complete sentences | No fragments; every statement should be implementable |
-| Diagrams over prose | Visual > verbal for architecture |
-| Reference-grade precision | Someone should be able to implement from this |
+| Separate decisions from uncertainty | State accepted behavior directly; label assumptions, estimates, and unresolved choices |
+| Complete claims | Requirements and behavior are unambiguous; labels and lists may stay compact |
+| Match form to question | Diagrams show relationships and sequence; prose explains rationale and causality |
+| Reference-grade precision | Accepted behavior is implementable and open choices are easy to find |
 
 ### Structure Patterns
-Based on arc42 template, adapted for consulting:
+Use arc42 or C4 views when they answer the reader's question. The list below is a menu, not a required document layout:
 
 ```
 1. Executive Summary
@@ -93,9 +94,9 @@ Based on arc42 template, adapted for consulting:
 ```
 
 ### Anti-Patterns to Avoid
-- ❌ Narrative storytelling
-- ❌ Provisional language ("I think", "perhaps", "for now")
-- ❌ Rhetorical questions
+- ❌ Narrative suspense or a story formula that delays the decision
+- ❌ Unlabeled assumptions, estimates, proposed behavior, or unresolved choices
+- ❌ Rhetorical questions that create tension instead of naming a real decision
 - ❌ Self-interrogation as content
 - ❌ Prose where diagrams would be clearer
 
@@ -118,11 +119,11 @@ Based on arc42 template, adapted for consulting:
 - Whitepapers (strategy-focused)
 
 ### Voice Characteristics
-Reference: `docs/executive-advisory-guide.md`
+Reference: [Executive Advisory Guide](executive-advisory-voice.md)
 
 | Principle | Application |
 |-----------|-------------|
-| Pattern recognition | "I've seen this across retail, manufacturing, and enterprise clients" |
+| Pattern recognition | Show source-backed cases or evidence; use first person only when the source assigns the experience to the advisor |
 | Confident recommendations | "I recommend..." not "You might consider..." |
 | Grounded in context | Reference actual meetings, stakeholder quotes |
 | Outcome-focused | Lead with business value, not technical details |
@@ -158,7 +159,7 @@ BREAKTHROUGH: How to bridge the gap
 
 ---
 
-## Mode 4: Internal Strategy
+## Internal Strategy Writing Guide
 
 ### When to Use
 - Solution plans and proposals (internal)
@@ -172,13 +173,15 @@ Reference: `docs/voice/internal-strategy-voice.md`
 
 | Principle | Application |
 |-----------|-------------|
-| Scannable first | VP finds risks in 5 sec, the ask in 10 |
-| Short context, then structure | 1-3 sentence paragraphs, then bullets/tables for facts |
+| Scannable first | The ask and material risks are easy to locate |
+| Short context, then structure | Give enough context, then use bullets or tables when comparison helps |
 | "We" not "you" | Internal team voice, named people and systems |
 | Options with rationale | Benefit / trade-off / risk for each option |
-| Tables for structured data | Risks, open questions, next steps — always tables |
+| Tables for structured data | Use a table when readers compare repeated fields; keep causal explanation in prose |
 
 ### Structure Patterns
+
+The following is a common shape, not a mandatory layout:
 
 ```
 1. Title + one-line subtitle
@@ -194,7 +197,7 @@ Reference: `docs/voice/internal-strategy-voice.md`
 ```
 
 ### Anti-Patterns to Avoid
-- ❌ Narrative arcs (Tension → Pattern → Framework)
+- ❌ Narrative formulas (a sourced scenario may still explain cause or consequence)
 - ❌ Blog voice ("here's where I've landed," "I used to think X")
 - ❌ Dense prose with buried facts (wall of text)
 - ❌ Metadata fluff (Type: POV / Mode: advisory / Status: Provisional)
@@ -271,7 +274,7 @@ Some deliverables require multiple modes:
 |-------------|--------------|----------------|----------|
 | Technical whitepaper | Solution Architecture | Executive Advisory | Lead with business context, follow with architecture |
 | Architecture deck for executives | Executive Advisory | Solution Architecture | Visual architecture, minimal technical prose |
-| Thought leadership on architecture patterns | Thought Leadership | Solution Architecture | Narrative wrapper, accurate technical content |
+| Thought leadership on architecture patterns | Thought Leadership | Solution Architecture | Earned argument shape, accurate technical content |
 | Internal solution plan with architecture | Internal Strategy | Solution Architecture | Business framing + tables, ADRs in appendix |
 | Internal CX/product strategy | Internal Strategy | Executive Advisory | "We" voice, not consultant voice; tables for data |
 
@@ -303,17 +306,17 @@ For documents that span modes, use clear section breaks:
 - [ ] Conversational but deliberate tone
 
 ### Solution Architecture Quality Checklist
-- [ ] Includes C4-style diagrams at appropriate levels
+- [ ] Includes the architecture views needed to answer the reader's questions
 - [ ] All decisions documented with rationale (ADR format)
-- [ ] Complete sentences, no fragments
+- [ ] Requirements and claims are complete; labels and compact lists remain unambiguous
 - [ ] Reference-grade precision (implementable)
 - [ ] Risks documented with mitigations
-- [ ] No provisional or uncertain language
+- [ ] Accepted decisions are direct; assumptions, estimates, proposed behavior, and unresolved choices are labeled
 
 ### Executive Advisory Quality Checklist
 - [ ] Leads with business value/outcomes
 - [ ] Clear recommendations with confidence
-- [ ] Pattern recognition from experience
+- [ ] Pattern and experience claims are supported by supplied evidence
 - [ ] Appropriate level of technical detail
 - [ ] Actionable next steps
 - [ ] Scannable structure with clear headers

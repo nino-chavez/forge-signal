@@ -118,18 +118,18 @@ Workflows are defined in `src/presets/workflows/` and registered via `registerWo
 **Input**: Architecture discussions, technical decisions, system requirements, meeting notes
 **Output**: Structured solution documentation with diagrams
 
-**Voice Principles** (opposite of thought leadership):
-- Lead with conclusions, not questions
-- Be definitive: "The system uses X" not "Here's where I've landed"
-- Complete sentences, no fragments
-- Tables and diagrams over prose
-- Reference-grade precision (someone should implement from this)
+**Voice Principles**:
+- Identify the system, accepted decision, or status the reader needs
+- State accepted decisions directly; label assumptions, estimates, and open choices
+- Use complete sentences for requirements and claims; compact labels may use fragments
+- Use diagrams for relationships and sequence, and prose for rationale or causality
+- Make accepted behavior implementable and unresolved choices easy to find
 
 **Quality Markers**:
-- [ ] Executive summary fits one page
-- [ ] C4 diagrams included at appropriate levels
-- [ ] All decisions documented with ADR format
-- [ ] No provisional language
+- [ ] Opening fits the delivery format and makes the decision boundary clear
+- [ ] C4 views appear at the levels this scope needs
+- [ ] Decisions needing durable records use ADR format
+- [ ] Assumptions, estimates, proposed behavior, and unresolved choices are labeled
 - [ ] All components have specifications
 - [ ] Risks documented with mitigations
 
@@ -160,10 +160,10 @@ Workflows are defined in `src/presets/workflows/` and registered via `registerWo
 **Purpose**: Final quality assurance for structure and precision
 
 **Responsibilities**:
-- Verify adherence to arc42-based structure
-- Check that voice is definitive (no hedging)
+- Verify the selected views and structure fit the reader's implementation or review job
+- Check that decisions are direct and uncertainty is labeled rather than hidden
 - Ensure formatting consistency
-- Verify all sections are complete
+- Verify every required section is complete and unused template sections were omitted
 - Final approval or feedback
 
 **Input**: Tech reviewer's validated documentation
@@ -181,9 +181,9 @@ Workflows are defined in `src/presets/workflows/` and registered via `registerWo
 
 **Responsibilities**:
 - Transform meeting notes and context into strategic framing
-- Apply narrative frameworks (SCR, Before-After-Breakthrough)
+- Use SCR, Before-After-Breakthrough, or another structure only when it fits the decision
 - Lead with business outcomes, not technical details
-- Demonstrate pattern recognition across engagements
+- Demonstrate a cross-engagement pattern only when supplied evidence supports it
 - Ground recommendations in client context
 - Create confident, directive recommendations
 
@@ -192,7 +192,7 @@ Workflows are defined in `src/presets/workflows/` and registered via `registerWo
 
 **Voice Principles**:
 - Consultant perspective: "I recommend..."
-- Pattern recognition: "I've seen this across retail, manufacturing..."
+- Pattern recognition: cite supplied cases or evidence; use first person only when the source assigns the experience to the advisor
 - Outcome-focused: Business value first
 - Confident with acknowledged caveats
 - References actual stakeholder concerns
@@ -200,8 +200,8 @@ Workflows are defined in `src/presets/workflows/` and registered via `registerWo
 **Quality Markers**:
 - [ ] Clear recommendation in first page/slide
 - [ ] Business outcomes lead
-- [ ] Pattern recognition demonstrated
-- [ ] Grounded in client context
+- [ ] Pattern claims are supported by supplied cases or evidence
+- [ ] Client context is drawn from supplied material
 - [ ] Scannable structure
 
 ### 2. Copywriter
@@ -244,10 +244,10 @@ Workflows are defined in `src/presets/workflows/` and registered via `registerWo
 
 | Aspect | Ghost Writer | Architect | Strategist |
 |--------|--------------|-----------|------------|
-| **Opens with** | Tension/question | Executive summary | Problem + recommendation |
-| **Voice** | Exploratory, provisional | Definitive, precise | Confident, directive |
-| **Structure** | Narrative arc | arc42 template | SCR / Before-After |
-| **Hedging** | Encouraged | Prohibited | Minimal |
+| **Opens with** | Earned opening + early point | System/decision/status | Problem + recommendation |
+| **Voice** | Evidence-aware | Precise about decisions and unknowns | Confident, with limits labeled |
+| **Structure** | Argument earned by source | Technical views the reader needs | Decision-led structure |
+| **Uncertainty** | Scoped to evidence | Assumptions and open choices labeled | Assumptions and estimates labeled |
 | **Primary output** | Prose | Diagrams + specs | Structured recommendations |
 | **Reader action** | Think/reflect | Implement | Decide/approve |
 
@@ -304,25 +304,26 @@ Workflows are defined in `src/presets/workflows/` and registered via `registerWo
 **Responsibilities**:
 - Transform raw notes into instructional, task-oriented content
 - Lead with what the user will accomplish
-- Use imperative verbs, numbered steps, tables, and code blocks
-- Direct "you" address throughout
-- Include troubleshooting sections
+- Use imperative verbs and numbered steps for procedures
+- Use stable fields for reference and causal explanation for explanation pages
+- Use direct "you" address when the reader is taking an action
+- Include troubleshooting only when a likely failure mode warrants it
 
 **Input**: Product notes, feature descriptions, workflow documentation
 **Output**: User guide, tutorial, or reference document
 
 **Voice Principles**:
 - Imperative: "Run this command" not "You should run"
-- Direct: No questions, no provisional language
-- Structured: Numbered steps, tables over prose
-- Copy-paste ready: Code blocks with commands
+- Direct: No suspense hooks; label estimates, alternatives, and known limits
+- Structured: Match one primary Diátaxis job instead of forcing one layout
+- Copy-paste ready: Commands are executable when the reader job needs them
 
 **Quality Markers**:
-- [ ] Opens with user benefit statement
-- [ ] All procedures use numbered steps
-- [ ] Code blocks are copy-paste ready
-- [ ] Tables used for options/commands
-- [ ] Troubleshooting section included
+- [ ] Opens with the answer, outcome, definition, or learning goal
+- [ ] Procedures use numbered steps; non-procedural docs do not inherit them
+- [ ] Executable examples are copy-paste ready when present
+- [ ] Tables are used for genuine comparison or lookup
+- [ ] Recovery guidance appears only when a likely failure warrants it
 
 ---
 
