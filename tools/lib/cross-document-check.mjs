@@ -18,6 +18,10 @@
  *   XD-LINK <file#anchor>  BLOCK  a relative link from one document to another
  *                                 file or heading in the set does not resolve
  *
+ * A fact finding's key names the values in conflict (`XD-FACT total fee =
+ * 120,000 / 125,000`), so a decision covers that conflict only; a new value is
+ * a new finding at full severity.
+ *
  * Every finding is decided in the set's log (default cross-document-review.md
  * beside the set file), one table row per finding:
  *   | Finding | State | Rationale |
@@ -41,11 +45,32 @@ const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** Strip fenced code so examples in code blocks are not read as claims. */
 function proseLines(text) {
-  let fenced = false;
+  let fence = null; // the opening fence's character and length
   return text.split(/\r?\n/).map((line) => {
-    if (/^ {0,3}(`{3,}|~{3,})/.test(line)) { fenced = !fenced; return ''; }
-    return fenced ? '' : line;
+    const m = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
+    if (!fence && m) { fence = { ch: m[1][0], len: m[1].length }; return ''; }
+    if (fence) {
+      // CommonMark: closed by the same character, at least as long, no info string.
+      if (m && m[1][0] === fence.ch && m[1].length >= fence.len && !m[2].trim()) fence = null;
+      return '';
+    }
+    return line;
   });
+}
+
+/** Heading anchors as GitHub makes them: a repeated heading gets -1, -2... */
+function headingAnchors(lines) {
+  const seen = new Map();
+  const out = new Set();
+  for (const l of lines) {
+    const h = /^ {0,3}#{1,6}\s+(.*?)\s*#*\s*$/.exec(l)?.[1];
+    if (!h) continue;
+    const base = slug(h);
+    const n = seen.get(base) ?? 0;
+    out.add(n ? `${base}-${n}` : base);
+    seen.set(base, n + 1);
+  }
+  return out;
 }
 
 /** GitHub-style heading slug. */
@@ -101,18 +126,21 @@ export async function check(set) {
     }
     matches[fact.name] = [...byKey.values()].reduce((n, hits) => n + hits.length, 0);
     if (!matches[fact.name]) raw.push({ key: `XD-FACT ${fact.name} unmatched`, severity: 'WARN', location: 'document-set.json', message: `"${fact.name}" matches nothing in any document, so it checks nothing. Fix the pattern or remove the fact.` });
+    const pinned = new Map(fact.expected && typeof fact.expected === 'object' ? Object.entries(fact.expected).map(([k, v]) => [norm(k), v]) : []);
+    for (const k of pinned.keys()) if (!byKey.has(k)) raw.push({ key: `XD-FACT ${fact.name} ${k} unmatched`, severity: 'WARN', location: 'document-set.json', message: `"${fact.name}" pins a value for "${k}", but no document states it. Renamed or dropped?` });
     for (const [key, hits] of byKey) {
       const label = `${fact.name}${key ? ` ${key}` : ''}`;
       const distinct = [...new Set(hits.map((h) => h.n))];
-      const expected = fact.expected === undefined ? null : typeof fact.expected === 'object' ? fact.expected[key] : fact.expected;
+      const expected = fact.expected === undefined ? null : typeof fact.expected === 'object' ? pinned.get(key) ?? null : fact.expected;
       const list = hits.map((h) => `${h.value} (${h.at})`).join('; ');
       const docsWithKey = new Set(hits.map((h) => h.doc));
       if (key && docsWithKey.size < seenIn.size) {
         const absent = [...seenIn].filter((d) => !docsWithKey.has(d));
         raw.push({ key: `XD-FACT ${label} only-in-some`, severity: 'WARN', location: hits[0].at, message: `"${label}" appears in ${[...docsWithKey].join(', ')} but not in ${absent.join(', ')}, which state other "${fact.name}" values. Renamed or dropped there?` });
       }
-      if (distinct.length > 1) raw.push({ key: `XD-FACT ${label}`, severity: 'BLOCK', location: hits[0].at, message: `"${label}" has ${distinct.length} values across the set: ${list}.` });
-      else if (expected != null && distinct[0] !== norm(expected)) raw.push({ key: `XD-FACT ${label}`, severity: 'BLOCK', location: hits[0].at, message: `"${label}" reads ${hits[0].value} everywhere; the set declares ${expected}. Seen: ${list}.` });
+      const values = [...new Set(hits.map((h) => h.value))].sort().join(' / ');
+      if (distinct.length > 1) raw.push({ key: `XD-FACT ${label} = ${values}`, severity: 'BLOCK', location: hits[0].at, message: `"${label}" has ${distinct.length} values across the set: ${list}.` });
+      else if (expected != null && distinct[0] !== norm(expected)) raw.push({ key: `XD-FACT ${label} = ${values} (declared ${expected})`, severity: 'BLOCK', location: hits[0].at, message: `"${label}" reads ${hits[0].value} everywhere; the set declares ${expected}. Seen: ${list}.` });
     }
     for (const rel of fact.required_in ?? []) {
       if (!seenIn.has(rel)) raw.push({ key: `XD-FACT ${fact.name} missing ${rel}`, severity: 'BLOCK', location: rel, message: `"${fact.name}" is required in ${rel} but its pattern matches nothing there.` });
@@ -133,20 +161,22 @@ export async function check(set) {
   }
 
   // Links between documents in the set, and to headings inside them.
-  const anchors = new Map(docs.map((doc) => [path.resolve(set.dir, doc.rel), new Set(doc.lines.map((l) => /^ {0,3}#{1,6}\s+(.*?)\s*#*\s*$/.exec(l)?.[1]).filter(Boolean).map(slug))]));
+  const anchors = new Map(docs.map((doc) => [path.resolve(set.dir, doc.rel), headingAnchors(doc.lines)]));
   for (const doc of docs) {
     for (const [i, line] of doc.lines.entries()) {
       for (const m of line.matchAll(/\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g)) {
         const target = m[1];
         if (/^[a-z][a-z0-9+.-]*:/i.test(target) || target.startsWith('/')) continue;
         const [file, anchor] = target.split('#');
-        const full = file ? path.resolve(path.dirname(path.resolve(set.dir, doc.rel)), decodeURIComponent(file)) : path.resolve(set.dir, doc.rel);
+        let decoded = file;
+        try { decoded = decodeURIComponent(file); } catch { /* a stray % is kept as written */ }
+        const full = file ? path.resolve(path.dirname(path.resolve(set.dir, doc.rel)), decoded) : path.resolve(set.dir, doc.rel);
         if (!/\.md$/i.test(full)) continue;
         let heads = anchors.get(full);
         if (!heads) {
           const text = await read(full);
           if (text === null) { raw.push({ key: `XD-LINK ${target}`, severity: 'BLOCK', location: `${doc.rel}:${i + 1}`, message: `links to ${target}, which does not exist.` }); continue; }
-          heads = new Set(proseLines(text).map((l) => /^ {0,3}#{1,6}\s+(.*?)\s*#*\s*$/.exec(l)?.[1]).filter(Boolean).map(slug));
+          heads = headingAnchors(proseLines(text));
           anchors.set(full, heads);
         }
         if (anchor && !heads.has(anchor.toLowerCase())) raw.push({ key: `XD-LINK ${target}`, severity: 'BLOCK', location: `${doc.rel}:${i + 1}`, message: `links to #${anchor} in ${file || doc.rel}, and no heading there has that anchor.` });
@@ -253,11 +283,23 @@ async function selftest() {
     t('a retired term warns', has(await run({ 'sow.md': sow, 'plan.md': plan.map((l) => l.replace('Phase 2: Build', 'Phase 2: Construction (Build)')) }), 'XD-TERM Construction', 'WARN'));
     t('a broken anchor blocks', has(await run({ 'sow.md': sow.map((l) => l.replace('#timeline', '#schedule')), 'plan.md': plan }), 'XD-LINK plan.md#schedule', 'BLOCK'));
     t('a missing file blocks', has(await run({ 'sow.md': sow.map((l) => l.replace('plan.md#timeline', 'budget.md')), 'plan.md': plan }), 'XD-LINK budget.md', 'BLOCK'));
-    const deferred = await run({ 'sow.md': sow, 'plan.md': plan.map((l) => l.replace('$120,000', '$125,000')) }, {}, '| XD-FACT total fee | deferred | Change request CR-2 pending |\n');
+    const deferred = await run({ 'sow.md': sow, 'plan.md': plan.map((l) => l.replace('$120,000', '$125,000')) }, {}, '| XD-FACT total fee = 120,000 / 125,000 | deferred | Change request CR-2 pending |\n');
     t('a deferred finding drops to INFO', has(deferred, 'XD-FACT total fee', 'INFO') && deferred.status === 'PASS');
-    const scoped = await run({ 'sow.md': sow, 'plan.md': plan.map((l) => l.replace('$120,000', '$125,000')) }, {}, '| XD-FACT total fee | scoped-in | Plan corrected |\n');
-    t('scoped-in but still present stays BLOCK and says so', scoped.findings.some((f) => f.severity === 'BLOCK' && f.message.startsWith('XD-FACT total fee — logged scoped-in')));
-    const bad = await run({ 'sow.md': sow, 'plan.md': plan }, {}, '| XD-FACT total fee | wontfix | |\n| XD-JUDGED fee-basis | open | T&M vs fixed |\n| XD-TERM x | maybe | y |\n');
+    const scoped = await run({ 'sow.md': sow, 'plan.md': plan.map((l) => l.replace('$120,000', '$125,000')) }, {}, '| XD-FACT total fee = 120,000 / 125,000 | scoped-in | Plan corrected |\n');
+    t('scoped-in but still present stays BLOCK and says so', scoped.findings.some((f) => f.severity === 'BLOCK' && f.message.startsWith('XD-FACT total fee = 120,000 / 125,000 — logged scoped-in')));
+    const drift = await run({ 'sow.md': sow, 'plan.md': plan.map((l) => l.replace('$120,000', '$150,000')) }, {}, '| XD-FACT total fee = 120,000 / 125,000 | deferred | Change request CR-2 pending |\n');
+    t('a deferred conflict does not hide a new value', has(drift, 'XD-FACT total fee = 120,000 / 150,000', 'BLOCK'));
+    const pinnedFacts = [set.facts[0], { ...set.facts[1], expected: { Discovery: 'Weeks 9-9', Launch: 'Weeks 9-10' } }];
+    const pin = await run({ 'sow.md': sow, 'plan.md': plan }, { facts: pinnedFacts });
+    t('a pinned value keyed as written in the document is enforced', has(pin, 'XD-FACT phase weeks discovery = Weeks 1-2 (declared Weeks 9-9)', 'BLOCK'));
+    t('a pinned key no document states warns', has(pin, 'XD-FACT phase weeks launch unmatched', 'WARN'));
+    const stray = await run({ 'sow.md': [...sow, 'See [x](100%.md).'], 'plan.md': plan });
+    t('a stray % in a link is reported, not a crash', has(stray, 'XD-LINK 100%.md', 'BLOCK'));
+    const nested = await run({ 'sow.md': sow, 'plan.md': ['````md', '```', 'inner', '```', '````', ...plan.map((l) => l.replace('$120,000', '$125,000'))] });
+    t('a longer fence holding a shorter one does not hide later prose', has(nested, 'XD-FACT total fee = 120,000 / 125,000', 'BLOCK'));
+    const repeated = await run({ 'sow.md': [...sow, 'See [again](plan.md#timeline-1).'], 'plan.md': [...plan, '## Timeline'] });
+    t('a repeated heading resolves as GitHub numbers it', !has(repeated, 'XD-LINK'));
+    const bad = await run({ 'sow.md': sow, 'plan.md': plan }, {}, '| XD-FACT total fee = 1 / 2 | wontfix | |\n| XD-JUDGED fee-basis | open | T&M vs fixed |\n| XD-TERM x | maybe | y |\n');
     t('decided with no rationale blocks', has(bad, 'LOG_RATIONALE_MISSING', 'BLOCK'));
     t('an open judged finding blocks', has(bad, 'JUDGED_OPEN', 'BLOCK'));
     t('an unknown state blocks', has(bad, 'LOG_STATE_UNKNOWN', 'BLOCK'));

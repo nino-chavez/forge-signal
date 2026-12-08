@@ -46,7 +46,9 @@ Keep the set file beside the documents. Client work stays out of git.
   an optional `key` group splits one pattern into several facts.
 - Anchor each pattern to its label. A bare `\$\d{3},\d{3}` also matches every
   role subtotal and line item, and the check will report them as disagreements.
-- `expected` pins the value. Use an object keyed by `key` for a keyed fact.
+- `expected` pins the value. For a keyed fact, use an object keyed as the
+  document writes the key, such as `{"Foundation": "Weeks 1-2"}`. A pinned
+  key that no document states warns.
 - `log` names the decision log. It defaults to `cross-document-review.md`
   beside the set file.
 
@@ -80,6 +82,8 @@ Record each finding in the log as a table row:
 | XD-JUDGED fee-basis | open | SOW says time and materials; plan says fixed fee |
 ```
 
+- A fact finding's key names the values in conflict. A decision covers that
+  conflict only: if a third value appears later, it is a new finding.
 - `deferred` or `wontfix` with a rationale lowers the finding to INFO.
 - `scoped-in` means fixed. If the finding is still present, it keeps its
   severity and says so.
