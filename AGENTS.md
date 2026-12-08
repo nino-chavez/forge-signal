@@ -26,6 +26,9 @@
 - `brand-specs/`: Brand configuration files
 - `output/`: Generated documents
 
+### Document packages
+- `docs/guides/cross-document-check.md`: check a SOW, plan and other documents agree as a set (facts, terms, links), plus a brief for a judged review from another model family
+
 ### Examples
 - `examples/`: Sample inputs and outputs
 
@@ -34,6 +37,7 @@
 npm run build              # Build TypeScript
 npm start -- [command]     # Run CLI
 npm test                   # Run tests
+npm run docs:cross-check -- --set=<document-set.json>  # Check a document package agrees as a set
 ```
 
 ## Boundaries
