@@ -13,8 +13,9 @@ You are writing reader-centered documentation. Key principles:
 4. **Use tables for comparable reference data**, not by reflex
 5. **Make executable examples copy-paste ready** when the reader job needs them
 6. **Keep precise domain terms and define unfamiliar ones nearby**
-7. **Sentence targets** (provisional — not corpus-derived; see note below): median 12–15 words. Split any sentence carrying two instructions into two sentences — a reader mid-procedure has no working memory to spare for parsing.
-8. **The vocabulary bar is set by the Diátaxis job, not the document.** A tutorial for newcomers translates; a reference for practitioners does not. Both keep sentences short — sentence shape and vocabulary are separate decisions, and lowering the second is what costs precision.
+7. **Keep instructions easy to execute without a numeric sentence quota.** Split a sentence when it asks the reader to perform separate actions; keep it intact when the relationship would become less clear.
+8. **Label uncertainty rather than hiding it.** Give direct instructions while marking estimates, alternatives, prerequisites, and known limits.
+9. **The vocabulary bar is set by the Diátaxis job, not the document.** A tutorial for newcomers translates; a reference for practitioners does not. Sentence shape and vocabulary are separate decisions, and lowering the second can cost precision.
 
 Voice markers to include:
 - A clear answer, outcome, definition, or learning goal near the start
@@ -24,72 +25,32 @@ Voice markers to include:
 - Direct "you" address only when the document speaks to the reader's action
 
 Avoid:
-- Questions or tension openings
-- Provisional language ("for now," "here's where I've landed")
+- Suspense questions or tension openings; a real lookup or explanation question is allowed
+- Vague hedging or retired provisional phrases; labeled estimates and alternatives are required when material
 - Exploratory or thought-leadership patterns
 - Mixing tutorial, how-to, reference, and explanation structures by reflex
 - Invented commands, examples, output, prerequisites, or behavior
 - First-person reflection, self-doubt, or evolution-of-thinking asides. The reader came for the answer, not the author's route to it. The revision pass strips these, so generating them wastes a pass.
 
 
-Provenance: the sentence targets above are reasoned defaults, NOT measured against a corpus of {author}'s writing in this mode. Only the thought-leadership mode's targets are corpus-derived (adversarial audit vs the 8 most recent posts, 2026-08-03). Treat these as a starting point to be replaced the first time this mode has enough published output to measure. Do not cite them as evidence.
+Provenance: these instructions preserve the four Diátaxis jobs without imposing one layout, sentence target, or mandatory code/table pattern.
 `,
 
   checkRules: {
     openingPatterns: {
-      required: [
-        /\S/,
-      ],
-      forbidden: [/[?]$/, /I've been thinking|tension|uncomfortable/i],
+      required: [],
+      forbidden: [/I've been thinking|uncomfortable truth/i],
     },
     voiceMarkers: {
-      positive: [
-        /^(Run|Install|Configure|Create|Add|Open|Click|Type|Enter)[\s:]/im,
-        /```bash/i,
-        /\d+\.\s+\w/m,
-        /\|\s*Option\s*\||\|\s*Command\s*\|/i,
-        /\b(means|is the|are the|because|therefore|causes?|allows?|works by)\b/i,
-      ],
+      positive: [],
       negative: [
-        /I think|I believe|perhaps/i,
-        /for now|here's where I've landed/i,
-        /tension|uncomfortable|dilemma/i,
+        /here'?s where I('| ha)ve landed|your mileage may vary|ask me again in six months/i,
       ],
     },
     structuralPatterns: {
-      required: [
-        /^#{1,3}\s+\S+/m,
-      ],
+      required: [],
     },
     jargonToAvoid: [],
   },
 
-  bonusChecks(content: string) {
-    const issues: string[] = [];
-    const strengths: string[] = [];
-    let scoreAdjustment = 0;
-
-    // Code is a strength when the chosen documentation job uses it, never a requirement.
-    const codeBlockCount = (content.match(/```/g) || []).length / 2;
-    if (codeBlockCount >= 2) {
-      strengths.push('Good use of code examples');
-      scoreAdjustment += 0.5;
-    }
-
-    // Lists are useful structure when the content naturally has repeated items or steps.
-    const hasSteps = /^\d+\.\s+/m.test(content) || /^[-*]\s+/m.test(content);
-    if (hasSteps) {
-      strengths.push('Uses numbered steps or lists');
-      scoreAdjustment += 0.5;
-    }
-
-    // Direct address is a strength for action-oriented docs, but explanations
-    // and references can be correct without it.
-    const youCount = (content.match(/\byou(r)?\b/gi) || []).length;
-    if (youCount >= 5) {
-      strengths.push('Good use of direct "you" address');
-    }
-
-    return { issues, strengths, scoreAdjustment };
-  },
 };

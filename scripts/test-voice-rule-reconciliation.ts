@@ -3,6 +3,9 @@ import { registerBuiltInPresets } from '../src/presets/index.js';
 import { checkVoiceForMode } from '../src/content/voice/mode-voice-checker.js';
 import { checkVoice } from '../src/content/voice/voice-checker.js';
 import { checkVoiceEnhanced, getRevisionSummary } from '../src/content/voice/voice-checker-v2.js';
+import { getVoiceInstructionsFromRegistry } from '../src/core/registries/voice-registry.js';
+import { DECK_TEMPLATE } from '../src/content/templates/deck-template.js';
+import { deckTemplate } from '../src/presets/templates/deck.js';
 
 // This is a synthetic, citation-free stand-in for the short historical source
 // shape reviewed during reconciliation. It deliberately does not copy private
@@ -102,8 +105,82 @@ assert.equal(
 const documentationResult = checkVoiceForMode('Plain prose without a heading.', 'documentation');
 assert.equal(
   documentationResult.issues.some((issue) => /positive voice marker|structural pattern/i.test(issue)),
-  true,
-  'empty thought-leadership requirements must not disable requirements in other modes'
+  false,
+  'documentation must not require a universal heading, step list, table, or code example'
 );
+
+// Probe 1: an accepted technical decision stays direct while its storage choice
+// remains explicitly unresolved.
+const architectureDecision = checkVoiceForMode(
+  `## Event Delivery
+
+Decision: Events use at-least-once delivery. Consumers deduplicate by event ID.
+
+Open choice: Which snapshot store should retain recovery state?
+
+The storage option remains unresolved pending the retention-cost estimate.`,
+  'architecture'
+);
+assert.equal(architectureDecision.passed, true);
+assert.equal(
+  architectureDecision.issues.some((issue) => /opening|inappropriate|structural pattern/i.test(issue)),
+  false,
+  'architecture guidance must allow a direct decision with a labeled unresolved choice'
+);
+
+// Probe 2: live and self-reading executive material can carry the same
+// recommendation with different on-page support.
+const liveRecommendation = checkVoiceForMode(
+  'Recommendation: approve the bounded pilot. The speaker will explain the source and dependency.',
+  'advisory'
+);
+const selfReadingRecommendation = checkVoiceForMode(
+  'Recommendation: approve the bounded pilot. Evidence: the supplied audit found the handoff gap. Assumption: the owner can staff the review. Decision requested: authorize the pilot.',
+  'advisory'
+);
+assert.equal(liveRecommendation.passed, true);
+assert.equal(selfReadingRecommendation.passed, true);
+
+// Probe 3: a thought-leadership deck may lead with sourced evidence and a
+// governing point without inventing tension or first-person experience.
+const evidenceGroundedDeck = checkVoiceForMode(
+  'The August audit found 22 connector processes still running after the startup setting changed. The setting controlled future starts; existing sessions still held the processes.',
+  'thought-leadership'
+);
+assert.equal(evidenceGroundedDeck.passed, true);
+
+for (const [name, template] of [
+  ['legacy deck template', DECK_TEMPLATE],
+  ['registered deck template', deckTemplate],
+] as const) {
+  const serialized = JSON.stringify(template);
+  assert.doesNotMatch(serialized, /here's what I think|your mileage may vary|I've noticed/i, `${name} must not suggest retired or ungrounded stock phrases`);
+  assert.match(serialized, /live slides/i, `${name} must distinguish live slides from self-reading material`);
+  assert.match(serialized, /self-reading slides/i, `${name} must distinguish self-reading material from live slides`);
+}
+
+// The complete prompt must preserve attribution after perspective framing is appended.
+const consultantPrompt = getVoiceInstructionsFromRegistry('advisory', 'consultant', {
+  author: 'Synthetic Author', persona: 'advisor',
+});
+assert.doesNotMatch(consultantPrompt, /I've seen this across retail, manufacturing/i);
+
+const qualifiedTemporaryState = checkVoiceForMode(
+  'Decision: events use the queue. For now, archive storage remains an open choice pending a recovery test.',
+  'architecture'
+);
+assert.equal(qualifiedTemporaryState.passed, true);
+const vagueArchitectureOpening = checkVoiceForMode('Perhaps the system should use a queue.', 'architecture');
+assert.equal(vagueArchitectureOpening.issues.some((issue) => /opening/i.test(issue)), true,
+  'the vague-opening check must detect its intended negative example');
+
+// Form alone must not create evidence of a better recommendation or document.
+const directDecision = checkVoiceForMode('Approve the bounded pilot. Cost remains unmeasured.', 'advisory');
+assert.equal(directDecision.issues.some((issue) => /Missing clear recommendations/i.test(issue)), false);
+const unadornedReference = checkVoiceForMode('Capacity is unmeasured.\n\nYour mileage may vary.', 'documentation');
+const listedReference = checkVoiceForMode('- Capacity is unmeasured.\n\nYour mileage may vary.', 'documentation');
+assert.equal(unadornedReference.score, listedReference.score, 'a bullet must not offset an unrelated voice defect');
+assert.deepEqual(unadornedReference.issues, listedReference.issues);
+assert.ok(unadornedReference.issues.length > 0, 'retired-tell detection must still work');
 
 console.log('voice rule reconciliation checks passed');

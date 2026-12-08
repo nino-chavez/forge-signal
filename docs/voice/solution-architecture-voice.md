@@ -4,7 +4,7 @@
 
 This guide defines voice, structure, and quality standards for **Solution Architecture** content in Signal Forge. Use this when generating technical architecture documentation, solution designs, and implementation specifications.
 
-**Critical Distinction**: This guide intentionally inverts many principles from the thought leadership voice guide. Architecture documentation requires precision over prose, confidence over provisionality, and structure over story.
+**Critical Distinction**: Architecture documentation serves implementation and review. State accepted decisions precisely, label assumptions, estimates, and unresolved choices, and use the form that makes the system easiest to understand.
 
 ---
 
@@ -12,54 +12,58 @@ This guide defines voice, structure, and quality standards for **Solution Archit
 
 ### 1. Lead with Conclusions
 
-**Thought Leadership**: Opens with tension, questions, exploration
-**Architecture**: Opens with decisions and facts
+**Thought Leadership**: Uses an earned opening and states the controlling point early
+**Architecture**: Identifies the system, decision or status the reader needs
 
+**Teaching example — the system and decision are invented:**
 ```markdown
 ❌ "There's a question we keep circling back to: how should we handle intent routing?"
 
 ✅ "The system routes user intent through AWS Bedrock as an agentic orchestrator. This decision enables handling of ambiguous, multi-step queries that conditional logic cannot address."
 ```
 
-### 2. Be Definitive
+### 2. Separate Decisions from Uncertainty
 
 **Thought Leadership**: States the supported conclusion and scopes what remains unproven
-**Architecture**: Authoritative ("The system uses...")
+**Architecture**: States accepted decisions directly and labels assumptions, estimates, and unresolved choices
 
+**Teaching example — the system, decision, and assumptions are invented:**
 ```markdown
 ❌ "I think we should probably use OpenSearch for semantic queries, but we might revisit this."
 
-✅ "OpenSearch Service provides the vector store for semantic search. Vector embeddings are generated at ingestion time using Amazon Titan Embeddings."
+✅ "Decision: OpenSearch Service provides the vector store for semantic search. Assumption: ingestion-time embeddings meet the latency budget. Open choice: snapshot storage remains unresolved."
 ```
 
 ### 3. Complete Sentences
 
 **Thought Leadership**: Intentional fragments for rhythm
-**Architecture**: Every statement implementable and unambiguous
+**Architecture**: Requirements and claims use complete sentences; labels and compact lists may use fragments when their meaning stays clear
 
+**Teaching example — the behavior and latency claim are invented:**
 ```markdown
 ❌ "Vectorized. Queryable. Instant."
 
-✅ "Data is vectorized during ingestion, stored in OpenSearch for queryable access, and retrieved with sub-second latency for semantic search operations."
+✅ "Data is vectorized during ingestion and stored in OpenSearch. The latency target remains an estimate until load testing is complete."
 ```
 
-### 4. Diagrams Over Prose
+### 4. Match the Form to the Question
 
-**Thought Leadership**: Narrative explanations
-**Architecture**: Visual representations with supporting text
+Use a diagram when relationships, boundaries, or sequence are the question. Use prose when rationale, causality, failure behavior, or a trade-off needs explanation. A diagram and prose may work together; neither is mandatory by format alone.
 
+**Teaching example — the systems and data flow are invented:**
 ```markdown
-❌ [Three paragraphs explaining data flow]
+❌ [Three paragraphs that make the reader reconstruct a component relationship]
 
 ✅ [C4 Container Diagram]
    Caption: "Figure 1: Data ingestion flow from Profound API to OpenSearch"
-   [Two sentences clarifying key interactions]
+   [Explanation of the failure path and why the boundary exists]
 ```
 
 ### 5. Reference-Grade Precision
 
-Someone should be able to implement from this documentation without asking clarifying questions.
+Someone should be able to implement accepted behavior from this documentation and find every unresolved choice without mistaking it for a decision.
 
+**Teaching example — the component, configuration, names, and numbers are invented:**
 ```markdown
 ❌ "The Lambda function processes incoming data and stores it appropriately."
 
@@ -75,21 +79,21 @@ Someone should be able to implement from this documentation without asking clari
 
 ## Document Structure
 
-Based on arc42 template, adapted for consulting deliverables.
+The sections below are a common architecture-document shape, not a mandatory layout. Keep only the views the reader needs to implement or review the system.
 
 ### 1. Executive Summary
 
-**Purpose**: Enable executives to understand the solution in 60 seconds
+**Purpose**: Enable executives to understand the decision, boundary, and material uncertainty quickly
 
 **Content**:
-- Problem statement (1-2 sentences)
-- Solution overview (1 paragraph)
-- Key architecture decisions (3-5 bullets)
+- Problem statement
+- Solution overview
+- Key architecture decisions
 - Expected outcomes/benefits
 
-**Length**: 1 page maximum
+**Length**: Fit the agreed delivery format; include the decision, its boundary, and material uncertainty before detail.
 
-**Example**:
+**Teaching example — invented system and numbers; do not treat them as implementation facts:**
 ```markdown
 ## Executive Summary
 
@@ -123,7 +127,7 @@ Based on arc42 template, adapted for consulting deliverables.
 - Show all external actors and systems
 - Label all relationships with interaction type
 
-**Example Structure**:
+**Teaching example — invented system, actors, and assumptions:**
 ```markdown
 ## Context & Scope
 
@@ -165,9 +169,9 @@ Based on arc42 template, adapted for consulting deliverables.
 - Key patterns employed
 - Quality attribute priorities
 
-**Format**: Use ADR format for each major decision (see `templates/adr-template.md`)
+**Format**: Use the ADR format when a decision needs a durable record (see `templates/adr-template.md`).
 
-**Example**:
+**Teaching example — invented decisions, timings, and quality targets:**
 ```markdown
 ## Solution Strategy
 
@@ -210,7 +214,7 @@ Event-driven, serverless architecture on AWS with agentic orchestration for inte
 - Components: Show internal structure of key containers
 - Include technology labels on all elements
 
-**Example**:
+**Teaching example — invented components, versions, capacities, and names:**
 ```markdown
 ## Building Blocks View
 
@@ -251,12 +255,9 @@ Event-driven, serverless architecture on AWS with agentic orchestration for inte
 - Data flow descriptions
 - Error handling paths
 
-**Scenarios to Document**:
-1. Happy path for each primary use case
-2. Error/fallback scenarios
-3. Background/scheduled processes
+**Scenarios to Document**: Choose the happy path, failure path, or background process that clarifies behavior the reader cannot infer from the static views. Do not add a scenario merely to fill this section.
 
-**Example**:
+**Teaching example — invented sequence and latency estimates:**
 ```markdown
 ## Runtime View
 
@@ -305,7 +306,7 @@ User → API Gateway → Request Handler → Bedrock Agent
 - CI/CD pipeline overview
 - Infrastructure as Code references
 
-**Example**:
+**Teaching example — invented environments, deployment behavior, and dates:**
 ```markdown
 ## Deployment View
 
@@ -345,7 +346,7 @@ User → API Gateway → Request Handler → Bedrock Agent
 - Logging and observability
 - Data management patterns
 
-**Example**:
+**Teaching example — invented configuration, quote, errors, and metrics:**
 ```markdown
 ## Cross-Cutting Concerns
 
@@ -384,7 +385,7 @@ The Bedrock agent system prompt enforces retrieval before generation:
 
 **Format**: Table with severity, likelihood, and mitigation
 
-**Example**:
+**Teaching example — invented risk ratings, thresholds, and mitigations:**
 ```markdown
 ## Risks & Mitigations
 
@@ -511,19 +512,18 @@ See `templates/adr-template.md`
 Before finalizing any solution architecture document:
 
 ### Structure
-- [ ] Executive summary fits on one page
-- [ ] C4 Context diagram included
-- [ ] C4 Container diagram included
-- [ ] All major decisions documented as ADRs
+- [ ] Opening fits the agreed delivery format and makes the decision boundary clear
+- [ ] Context and container views appear when the scope needs them
+- [ ] Decisions needing durable records use ADRs
 - [ ] Risks documented with mitigations
-- [ ] Implementation phases defined with success criteria
+- [ ] Implementation phases and success criteria appear when this artifact owns the roadmap
 
 ### Voice
-- [ ] No provisional language ("I think", "perhaps", "for now")
-- [ ] No rhetorical questions
-- [ ] No narrative storytelling
-- [ ] All statements are definitive and implementable
-- [ ] Complete sentences throughout
+- [ ] Accepted decisions are stated directly
+- [ ] Assumptions, estimates, proposed behavior, and unresolved choices are labeled
+- [ ] Questions identify real decisions or missing information; they do not create suspense
+- [ ] Causal explanations and scenarios appear when they clarify behavior or a trade-off
+- [ ] Requirements and claims are complete and unambiguous; labels and lists stay concise
 
 ### Precision
 - [ ] All components have specifications (technology, purpose, scaling)
@@ -533,11 +533,9 @@ Before finalizing any solution architecture document:
 - [ ] All open questions for client listed
 
 ### Diagrams
-- [ ] Context diagram shows system boundaries
-- [ ] Container diagram shows all deployable units
-- [ ] Sequence diagrams for key scenarios
-- [ ] Deployment diagram shows infrastructure
-- [ ] All diagrams have legends and labels
+- [ ] Each included diagram answers a relationship, boundary, sequence, or deployment question
+- [ ] Required views are present for the document's scope; unused views are omitted
+- [ ] All diagrams have clear labels and accessible captions
 
 ---
 

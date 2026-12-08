@@ -10,10 +10,11 @@ This guide defines voice, structure, and quality standards for **Internal Strate
 
 ## Core Principles
 
-### 1. Scannable First, Readable Second
+### 1. Make the Ask and Risks Easy to Find
 
-A VP should find the risks in 5 seconds, the ask in 10, and the key numbers in the first table. Structure carries meaning — don't make readers parse prose to find facts.
+Structure carries meaning. Put the ask, risks, and decision-changing evidence where a scanning leader can find them without reading the document in order.
 
+**Teaching example — every person, date, count, percentage, and duration is invented:**
 ```markdown
 ❌ "The billing team tracked 2,305 cases from January 2025 through February 2026,
    of which 91% were deflectable, with 59% being invoice inquiries, and the median
@@ -28,8 +29,9 @@ A VP should find the risks in 5 seconds, the ask in 10, and the key numbers in t
 
 ### 2. Short Context, Then Structure
 
-Use 1-3 sentence paragraphs to explain *why* something matters, then bullets or tables for *what* the facts are. Never bury a list of items in a prose paragraph.
+Use short context to explain *why* something matters, then bullets or tables when they make the facts easier to compare. Do not impose a sentence quota or turn causal explanation into a table.
 
+**Teaching example — every approval, date, price, percentage, and plan name is invented:**
 ```markdown
 ❌ "The Pricing and Packaging initiative introduces plan rebranding where Standard
    becomes Core and Plus becomes Growth and Pro becomes Scale along with a new
@@ -47,6 +49,7 @@ Use 1-3 sentence paragraphs to explain *why* something matters, then bullets or 
 
 This is internal. Use "we," "our," "the team." Reference people and systems by name. No consultant distance.
 
+**Teaching example — the date, roles, and ownership are invented:**
 ```markdown
 ❌ "Your organization should consider implementing a self-service invoice portal."
 ❌ "I recommend the client prioritize billing triage."
@@ -59,6 +62,7 @@ This is internal. Use "we," "our," "the team." Reference people and systems by n
 
 When presenting choices, name each option, state the benefit, the trade-off, and the risk. If an option was rejected, say why in one sentence.
 
+**Teaching example — every option, date, volume, and duration is invented:**
 ```markdown
 ### Option A: Surcharges first, self-service follows (Q3-Q4)
 - **The risk:** 400-1,000+ monthly cases at 4-day resolution
@@ -75,8 +79,9 @@ When presenting choices, name each option, state the benefit, the trade-off, and
 
 ### 5. Tables for Structured Data
 
-Risks, open questions, next steps, staffing, comparisons, metrics — all tables. Every table earns its place. No table should duplicate what's already in prose.
+Use tables when risks, open questions, next steps, staffing, comparisons, or metrics share fields the reader needs to compare. Keep a causal explanation in prose, and never duplicate the same point in both forms.
 
+**Teaching example — the question, people, and deadline are invented:**
 ```markdown
 | # | Question | Blocks | Owner | Deadline |
 |---|----------|--------|-------|----------|
@@ -90,6 +95,8 @@ Risks, open questions, next steps, staffing, comparisons, metrics — all tables
 
 ### What Internal Strategy IS
 
+**Teaching examples — every date, count, role, and duration below is invented:**
+
 | Characteristic | Example |
 |----------------|---------|
 | **Direct** | "This must ship by June 1." |
@@ -102,8 +109,8 @@ Risks, open questions, next steps, staffing, comparisons, metrics — all tables
 
 | Avoid | Why |
 |-------|-----|
-| Narrative arcs (Tension → Pattern → Framework) | This is a report, not a blog post |
-| "Here's where I've landed — for now" | Provisional hedging wastes leadership's time |
+| Narrative arcs imposed as a formula | This is a decision document; use a sourced sequence or scenario only when it explains cause, consequence, or a trade-off |
+| "Here's where I've landed — for now" | This retired phrase hides the recommendation; label assumptions and open choices directly |
 | "I used to think X, now I think Y" | Self-reflection is for thought pieces, not proposals |
 | Dense prose with buried facts | Not scannable — readers miss key data |
 | Metadata headers (Type: POV / Mode: advisory) | Frontmatter for systems, not for readers |
@@ -116,16 +123,18 @@ Risks, open questions, next steps, staffing, comparisons, metrics — all tables
 
 ### Solution Plan / Strategy Proposal
 
+Use only the sections the decision requires; this is a candidate shape, not a universal layout.
+
 ```markdown
 # [Title]
 
 One-line subtitle: what this document does
 
 ## Overview
-2-3 sentences. What the doc covers, what decision it supports.
+What the document covers and what decision it supports.
 
 ## The Problem
-1-2 paragraphs + key data table. Establish what's broken and why it matters now.
+Establish what's broken and why it matters now. Use a table only when comparison or lookup is the reader's job.
 
 ## What's Changing
 Bullet list of changes. Dates, numbers, specifics.
@@ -157,8 +166,8 @@ Table: Metric | Current | Target
 
 ### Technical Proposal / Solution Plan (Deeper)
 
-Follow this pattern:
-- **The Delivery Problem** — narrative context (2-3 paragraphs max)
+Use this pattern when the document needs each part; omit sections that do not serve the decision:
+- **The Delivery Problem** — enough context to establish the decision
 - **Who Touches the System** — actors and their needs
 - **Scope** — in scope, out of scope, permanently out of scope (with reasons)
 - **Architecture Decisions** — each as: Context → Decision → Rationale → Trade-off → Alternatives rejected
@@ -173,8 +182,8 @@ Follow this pattern:
 ## Quality Checklist
 
 ### Structure
-- [ ] Title + one-line subtitle — purpose obvious in 3 seconds
-- [ ] Overview section (2-3 sentences) before any detail
+- [ ] Title and opening make the purpose and decision easy to locate
+- [ ] Context is present before details that depend on it
 - [ ] Facts in bullets or tables, not buried in prose
 - [ ] Every table earns its place (not redundant with text)
 - [ ] Open questions have owner + deadline
@@ -182,8 +191,8 @@ Follow this pattern:
 
 ### Voice
 - [ ] "We" / "our" / named people — no consultant framing
-- [ ] No narrative arc or storytelling structure
-- [ ] No provisional hedging ("here's where I've landed")
+- [ ] No narrative formula; sourced scenarios appear only when they explain the decision
+- [ ] Decisions are direct; assumptions, estimates, and unresolved choices are labeled
 - [ ] No metadata fluff (Type/Mode/Status headers)
 - [ ] Assertive on blockers and decisions
 
@@ -195,10 +204,9 @@ Follow this pattern:
 - [ ] Blockers called out with bold labels
 
 ### Scannability
-- [ ] VP can find risks in 5 seconds
-- [ ] VP can find the ask in 10 seconds
+- [ ] A scanning leader can locate the ask and material risks without reading in order
 - [ ] Bold labels on key callouts (Blocker:, Status:, The risk:)
-- [ ] No paragraph longer than 4-5 sentences
+- [ ] Paragraph and sentence shape preserve the relationships the reader needs; no numeric quota
 
 ---
 
@@ -208,11 +216,11 @@ Follow this pattern:
 |--------|-------------------|-------------------|-------------------|----------------------|
 | **Perspective** | Author's POV | Consultant → client | Team → leadership | Engineer → engineers |
 | **Opening** | Earned opening; controlling point early | Problem + recommendation | Overview + problem | Executive summary |
-| **Voice** | Exploratory, provisional | Confident, directive | Direct, factual | Precise, definitive |
+| **Voice** | Evidence-aware | Confident, with limits labeled | Direct, factual | Precise about decisions and unknowns |
 | **Pronouns** | "I" | "I recommend" / "you" | "We" / "our" | Passive / system names |
-| **Structure** | Narrative arc | Scannable sections | Short prose + tables | Formal templates |
+| **Structure** | Argument earned by source | Decision-led sections | Short context + useful comparisons | Technical views the reader needs |
 | **Detail** | Conceptual | Strategic | Strategic + operational | Technical |
-| **Hedging** | Encouraged | Minimal | None | None |
+| **Uncertainty** | Scoped to evidence | Assumptions and estimates labeled | Assumptions and open choices labeled | Assumptions and open choices labeled |
 | **Best for** | Blog posts, POVs, articles | Client decks, briefings | Plans, proposals, reports | ADRs, design docs |
 
 ---

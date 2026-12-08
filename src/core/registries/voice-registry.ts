@@ -51,7 +51,7 @@ const PERSPECTIVE_BLOCKS: Record<Perspective, string> = {
   consultant: `
 **Perspective**: Write from an external advisor perspective providing strategic guidance.
 - Use "you" / "your organization" / "your team" naturally
-- Show pattern recognition: "I've seen this across retail, manufacturing, and enterprise clients"
+- Describe patterns from supplied evidence; claim personal experience only when the source assigns it to the author
 - Professional but not sterile — senior consultant expertise
 - Ground recommendations in actual client context`,
 

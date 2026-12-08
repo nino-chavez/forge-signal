@@ -12,8 +12,8 @@ This guide defines voice, structure, and quality standards for **Documentation**
 
 ### 1. Lead with What the User Needs
 
-**Thought Leadership**: Opens with tension, questions, exploration
-**Architecture**: Opens with decisions and facts
+**Thought Leadership**: Uses an earned opening and states the controlling point early
+**Architecture**: Identifies the system, decision, or status
 **Documentation**: Opens with what the user will accomplish
 
 ```markdown
@@ -21,7 +21,7 @@ This guide defines voice, structure, and quality standards for **Documentation**
 
 ❌ "The system implements a multi-mode content generation architecture based on..."
 
-✅ "This guide shows you how to generate professional content from meeting notes in under 5 minutes."
+✅ "This guide shows you how to generate a presentation from meeting notes."
 ```
 
 ### 2. Be Direct and Instructional
@@ -148,9 +148,9 @@ forge generate deck --input meeting-recap.md
 
 ### DON'T
 
-- **No questions or tension**: This isn't thought leadership
+- **No suspense hooks**: Ask a question only when it is the reader's real lookup or explanation question
 - **No unearned technical depth**: Match detail to the declared reader and job
-- **No provisional language**: "You might want to..." → "To do this..."
+- **No vague hedging**: Give direct instructions; label estimates, prerequisites, alternatives, and known limits
 - **No jargon without explanation**: Define terms on first use
 - **No walls of text**: Break up content with headers, bullets, code blocks
 
@@ -171,7 +171,7 @@ forge generate deck --input meeting-recap.md
 - [ ] Procedures use numbered steps; non-procedural documents are not forced into them
 - [ ] Executable examples are copy-paste ready
 - [ ] Tables are used where readers compare or look up values
-- [ ] No provisional or exploratory language
+- [ ] Instructions are direct; estimates, alternatives, and known limits are labeled
 - [ ] Expected outputs shown where relevant
 - [ ] Recovery guidance is included when a likely failure mode warrants it
 
@@ -198,6 +198,8 @@ Your first deck is ready in `output/decks/`.
 ```
 
 ### Good Tutorial Opening
+
+**Teaching example — the five-minute duration is invented, not a measured completion time:**
 
 ```markdown
 ## Tutorial: Creating Your First Strategy Deck
@@ -263,10 +265,10 @@ forge generate deck --input recap.md --format pptx,html
 
 | Aspect | Thought Leadership | Architecture | Documentation |
 |--------|-------------------|--------------|---------------|
-| Opening | Question/tension | Decision/fact | User benefit |
-| Tone | Exploratory | Definitive | Instructional |
-| Structure | Narrative | Technical | Step-by-step |
-| Language | Provisional | Precise | Imperative |
+| Opening | Earned opening + early point | System/decision/status | Answer, outcome, or learning goal |
+| Tone | Evidence-aware | Precise about decisions and uncertainty | Instructional or explanatory |
+| Structure | Argument earned by source | Technical views the reader needs | One Diátaxis job |
+| Language | Scoped to evidence | Exact decisions + labeled unknowns | Direct, with limits labeled |
 | Visuals | Minimal | Diagrams | Screenshots/code |
 | Reader Role | Fellow thinker | Implementer | Doer |
 

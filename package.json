@@ -15,6 +15,7 @@
     "migrate-decks": "tsx scripts/migrate-decks.ts",
     "audit:council": "tsx scripts/ai-council-audit.ts",
     "reader:check": "node tools/lib/encounter-audit.mjs --root=. --strict",
+    "reader:templates": "tsx scripts/verify-reader-contract-templates.ts",
     "docs:cross-check": "node tools/lib/cross-document-check.mjs",
     "test:cross-check": "node tools/lib/cross-document-check.mjs --selftest",
     "test:voice-rules": "tsx scripts/test-voice-rule-reconciliation.ts",
