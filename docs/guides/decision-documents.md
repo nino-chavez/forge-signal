@@ -45,7 +45,7 @@ The decision-brief/v1 layout repeats the profile, page role and folio. Compare o
 
 ### Local organization routing
 
-Create .forge/documents.json at the checkout root. Git ignores it. Use absolute paths. A rule matches a project directory or descendant, an explicit organization name, or the issuer name in the document. Multiple matches require an explicit choice. Example using fictional paths and names:
+Create .forge/documents.json at the checkout root. Git ignores it. Use absolute paths. A path segment that is exactly `*` stands for an installed version folder, such as a plugin cache that keeps one folder per release; it resolves to the highest version that contains the rest of the path, so an update does not break the rule. A rule matches a project directory or descendant, an explicit organization name, or the issuer name in the document. Multiple matches require an explicit choice. Example using fictional paths and names:
 
 ```json
 [{

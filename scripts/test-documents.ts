@@ -12,6 +12,7 @@ import {
   organizationPlan,
   checkOrganization,
   organizations,
+  resolveVersioned,
 } from '../src/documents/routing.js';
 
 const require = createRequire(import.meta.url);
@@ -140,6 +141,23 @@ test('issuer routing takes priority over generic style and detects CSS drift', (
   assert.throws(() => checkOrganization('Example Studio', doc, rule), /landmarks/);
   writeFileSync(join(output, 'print.css'), 'changed');
   assert.throws(() => checkOrganization(html, doc, rule), /differs/);
+});
+
+test('a * version segment resolves to the highest installed version', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'forge-version-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  for (const version of ['0.3.7', '0.10.0', '0.9.2', '.tmp']) {
+    mkdirSync(join(root, version, 'kit'), { recursive: true });
+    writeFileSync(join(root, version, 'kit', 'print.css'), version);
+  }
+  mkdirSync(join(root, '1.0.0'));
+  assert.equal(resolveVersioned(join(root, '*', 'kit', 'print.css')), join(root, '0.10.0', 'kit', 'print.css'));
+  assert.equal(resolveVersioned(join(root, '0.3.7', 'kit', 'print.css')), join(root, '0.3.7', 'kit', 'print.css'));
+  assert.throws(() => resolveVersioned(join(root, '*', 'kit', 'missing.css')), /No installed version/);
+  const path = join(root, 'rules.json');
+  const glob = join(root, '*', 'kit', 'print.css');
+  writeFileSync(path, JSON.stringify([{ name: 'V', root, skill: glob, template: glob, stylesheet: glob, anchors: [], sections: {}, delivery: '' }]));
+  assert.equal(organizations(path)[0].stylesheet, join(root, '0.10.0', 'kit', 'print.css'));
 });
 
 test('review broad capability claims without treating missing evidence as a failure', () => {
