@@ -1,3 +1,4 @@
+import { reviewDecision } from './decision-review.js';
 import { marked } from 'marked';
 import { parse, type DefaultTreeAdapterMap } from 'parse5';
 import { evidenceWarnings, profile } from './profiles.js';
@@ -245,6 +246,18 @@ export function auditEditorial(input: string, format: 'html' | 'md', key: string
         );
       if (periods.size > 1) add('comparison.units', location, 'Normalize prices to the same billing period.');
     }
+  }
+  if (vendor && comparisons) {
+    const passages = elements(doc, ['h1', 'h2', 'h3', 'p', 'li', 'tr']).map((el) => ({
+      kind: tag(el),
+      prose:
+        tag(el) === 'tr'
+          ? elements(el, ['td', 'th'])
+              .map((c) => text(c, true))
+              .join(' ')
+          : text(el, true),
+    }));
+    reviewDecision(passages, add);
   }
   if (vendor && !comparisons)
     add('comparison.missing', 'document', 'Add a Criterion table with supplier columns.');

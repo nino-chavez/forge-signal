@@ -73,6 +73,13 @@ export function plan(key: string) {
       'Open with the requester, problem, stakes and decision before advice. Lead later sections with takeaways.',
       'Omit reading instructions and optional contents unless navigation needs them. Use descriptive links in prose.',
       'Read the complete render as a newcomer. Blind reviews include every page, cover through sources.',
+      ...(key === 'vendor-selection'
+        ? [
+            'Check claim scope against the actual source. A relationship earns no preference without a verified buyer benefit.',
+            'State an action for each case in a sentence or row: only one qualifies, both qualify, neither qualifies, required evidence remains open.',
+            'Combine related tasks and inspect sparse continuation pages. A longer brief needs a reader reason.',
+          ]
+        : []),
       'Link factual claims to evidence. Label proposals, assumptions and illustrative numbers.',
       'Missing evidence stays open. Only observed mismatches against agreed criteria count as failures.',
       'Use one criterion per row. Give every supplier cell a direct link, a numbered source or Open with a verification step.',
