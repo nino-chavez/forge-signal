@@ -1,3 +1,4 @@
+import { registerReview } from '../documents/review.js';
 import type { Command } from 'commander';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { basename, dirname, extname, join } from 'node:path';
@@ -13,7 +14,8 @@ import {
 export function registerDocuments(program: Command) {
   const command = program
     .command('document')
-    .description('Plan, check and render decision documents without an AI provider');
+    .description('Plan, check, render and review decision documents');
+  registerReview(command);
   command
     .command('plan <profile>')
     .description(Object.keys(profiles).join(' | '))

@@ -1,5 +1,7 @@
 # Editorial review for decision documents
 
+Before drafting, follow [coordinated review](coordinated-review.md). Run `document review route` with the actual writer and any escalation trigger. Use the other family for decision reviews and both for a bakeoff and its consolidated final.
+
 Use the same source and review rules in Claude Code and Codex. Record one of three outcomes for the draft. **Revise** means a required field or writing check failed. **Review** means a person must inspect a claim. **Pass** means the automated checks found no issues. The outcome applies to the writing. A supplier can only fail a test when the evidence shows a mismatch.
 
 ## Start with the decision
