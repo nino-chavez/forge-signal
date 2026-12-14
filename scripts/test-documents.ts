@@ -31,6 +31,10 @@ function draft(key: string) {
     )
     .replaceAll('[Takeaway]', 'Review **both** choices.')
     .replaceAll('[Draft]', 'The team will confirm the scope.')
+    .replace(
+      '## How to decide\n\nThe team will confirm the scope.',
+      '## How to decide\n\nIf only one qualifies, recommend it. If both qualify, choose the lower total. If neither qualifies, defer. If evidence remains open, request it.',
+    )
     .replace('[Comparison]', comparison)
     .replace(
       '[Risk register]',
@@ -151,12 +155,32 @@ test('a * version segment resolves to the highest installed version', (t) => {
     writeFileSync(join(root, version, 'kit', 'print.css'), version);
   }
   mkdirSync(join(root, '1.0.0'));
-  assert.equal(resolveVersioned(join(root, '*', 'kit', 'print.css')), join(root, '0.10.0', 'kit', 'print.css'));
-  assert.equal(resolveVersioned(join(root, '0.3.7', 'kit', 'print.css')), join(root, '0.3.7', 'kit', 'print.css'));
+  assert.equal(
+    resolveVersioned(join(root, '*', 'kit', 'print.css')),
+    join(root, '0.10.0', 'kit', 'print.css'),
+  );
+  assert.equal(
+    resolveVersioned(join(root, '0.3.7', 'kit', 'print.css')),
+    join(root, '0.3.7', 'kit', 'print.css'),
+  );
   assert.throws(() => resolveVersioned(join(root, '*', 'kit', 'missing.css')), /No installed version/);
   const path = join(root, 'rules.json');
   const glob = join(root, '*', 'kit', 'print.css');
-  writeFileSync(path, JSON.stringify([{ name: 'V', root, skill: glob, template: glob, stylesheet: glob, anchors: [], sections: {}, delivery: '' }]));
+  writeFileSync(
+    path,
+    JSON.stringify([
+      {
+        name: 'V',
+        root,
+        skill: glob,
+        template: glob,
+        stylesheet: glob,
+        anchors: [],
+        sections: {},
+        delivery: '',
+      },
+    ]),
+  );
   assert.equal(organizations(path)[0].stylesheet, join(root, '0.10.0', 'kit', 'print.css'));
 });
 
@@ -242,5 +266,48 @@ test('the cover and first paragraph must frame the decision before advice', () =
   assert.deepEqual(
     issues(vendor + '\n\nSee the [recovery guide](https://example.org/guide) and sample `items[1]`.'),
     [],
+  );
+});
+
+test('supplier outcomes need actions even when evidence is open', () => {
+  for (const [id, part] of [
+    ['one', 'recommend it'],
+    ['both', 'choose the lower total'],
+    ['neither', 'defer'],
+    ['open', 'request it'],
+  ]) {
+    assert.ok(issues(vendor.replace(part, '...')).includes('decision.' + id), id);
+  }
+});
+test('attribution, conflicts and redundant copy require review', () => {
+  const run = (s: string) => issues(vendor + '\n\n' + s);
+  assert.ok(run("The client's stated preference is Cedar.").includes('evidence.attribution'));
+  assert.ok(run('Our partnership can break a tie.').includes('decision.conflict'));
+  assert.deepEqual(run('Partner status cannot break a tie. Compare contracted support hours for both.'), []);
+  const body =
+    'This example has enough words to be a real paragraph that a busy reader should only have to read once.';
+  assert.ok(run(body + '\n\n' + body).includes('economy.repeat'));
+  assert.ok(run('word '.repeat(1801)).includes('economy.length'));
+});
+
+test('alternative wording and anonymous source checks', () => {
+  assert.deepEqual(
+    issues(
+      vendor.replace(
+        'If only one qualifies, recommend it.',
+        'Recommend the only supplier that meets the requirements.',
+      ),
+    ),
+    [],
+  );
+  assert.ok(
+    issues(vendor.replace('If evidence remains open, request it.', 'Ask for an open seat.')).includes(
+      'decision.open',
+    ),
+  );
+  assert.ok(
+    issues(vendor + '\n\nNobody on the research team has tried this product.').includes(
+      'evidence.attribution',
+    ),
   );
 });

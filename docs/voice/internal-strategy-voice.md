@@ -238,3 +238,7 @@ Reference implementations can be found in local `projects/` directories (gitigno
 | Version | Date | Changes |
 |---------|------|---------|
 | 1.0 | 2026-03-13 | Initial guide based on internal deliverable iterations and solution plan patterns |
+
+## Supplier decisions
+
+Apply the [supplier release tests](../guides/editorial-review.md#before-releasing-a-supplier-recommendation). Report what each speaker knows. State the decision once, use the same buyer criteria for every supplier, and give an action for one, both, neither and unresolved offers. Review the rendered page breaks.

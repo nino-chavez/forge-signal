@@ -43,7 +43,7 @@ Use the same synthetic archive and account permissions for each pilot.
 
 ## Acceptance checks
 
-Restore all 100 files, verify their checksums and record elapsed time. Retain the logs. A missing result stays open.
+Restore all 100 files, verify their checksums and record elapsed time. Retain the logs. Keep missing results open and request the logs.
 
 ## Risks
 
