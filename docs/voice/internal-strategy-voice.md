@@ -12,7 +12,7 @@ This guide defines voice, structure, and quality standards for **Internal Strate
 
 ### 1. Make the Ask and Risks Easy to Find
 
-Structure carries meaning. Put the ask, risks, and decision-changing evidence where a scanning leader can find them without reading the document in order.
+Give an unfamiliar reader enough context to explain whose decision this is, what prompted it and why it matters. Then give the recommendation. A short opening paragraph can do both. Treat template introductions as examples. Omit instructions for reading a short brief. Put the ask, risks, and decision-changing evidence where a scanning leader can find them without reading the document in order.
 
 **Teaching example — every person, date, count, percentage, and duration is invented:**
 ```markdown

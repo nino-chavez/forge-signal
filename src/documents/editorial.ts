@@ -56,12 +56,8 @@ export function auditEditorial(input: string, format: 'html' | 'md', key: string
   profile(key);
   const doc = parse(format === 'md' ? marked.parse(input, { async: false }) : input);
   const findings: Finding[] = [];
-  const add = (
-    rule: string,
-    location: string,
-    message: string,
-    severity: Finding['severity'] = 'error',
-  ) => findings.push({ severity, rule, location, message });
+  const add = (rule: string, location: string, message: string, severity: Finding['severity'] = 'error') =>
+    findings.push({ severity, rule, location, message });
   const lists = sourceLists(doc);
   const labels = new Set<string>();
   let comparisons = 0,
@@ -83,15 +79,64 @@ export function auditEditorial(input: string, format: 'html' | 'md', key: string
     'figcaption',
   ]);
   if (!prose.length) add('document.empty', 'document', 'Supply readable decision content.');
+  // Structural signals prompt a reader check. A matching word cannot prove the reasoning.
+  const cells = new Set(
+    elements(doc, ['td', 'th']).flatMap((cell) => [cell, ...elements(cell, ['li', 'p'])]),
+  );
+  if (vendor && prose.length) {
+    const opening = prose.find(
+      (el) =>
+        tag(el) === 'p' &&
+        !cells.has(el) &&
+        !/\bcover__(eyebrow|label|value|footnote)\b/.test(attr(el, 'class') || '') &&
+        text(el, true),
+    );
+    const lead = opening ? text(opening, true) : '';
+    if (
+      !lead ||
+      /^(?:(?:we|i) (?:recommend|propose|should)|recommendation\b|choose|pick|ask|select|approve|buy)\b/i.test(
+        lead,
+      ) ||
+      !/\b(asked|asks|wants?|needs?|requested|requests|must|decid\w+|decision|seeks?|cannot|problem|requires?|evaluat\w+|consider\w+|choosing|comparing)\b/i.test(
+        lead,
+      )
+    )
+      add(
+        'opening.context',
+        'Opening',
+        'Identify who needs a decision, the problem and why it matters before giving advice.',
+        'review',
+      );
+  }
   for (const [i, block] of prose.entries()) {
     const s = text(block, true)
       .replace(/https?:\/\/\S+/g, '')
       .replace(/“[^”]+”|"[^"]+"/g, '');
     if (!s) continue;
     const at = 'Block ' + (i + 1) + ' · ' + s.slice(0, 65);
+    if (
+      /^h[1-4]$/.test(tag(block)) &&
+      /^(?:\d+\.?\s*)?how to (?:read|use) (?:this|the) (?:document|brief|report)\b/i.test(s)
+    )
+      add(
+        'opening.navigation',
+        at,
+        'Remove boilerplate reading instructions. Keep navigation only for a specific reader task.',
+        'review',
+      );
+    if (!cells.has(block) && /\[\s*\d+(?:\s*[,–-]\s*\d+)*\s*\]/.test(s))
+      add(
+        'evidence.prose',
+        at,
+        'Name the evidence in the sentence and link its descriptive title. Reserve numbered citations for tables.',
+      );
     if (/[;—–]/.test(s))
       add('writing.punctuation', at, 'Split the sentence or use a plain hyphen for a range.');
-    if (/\b(?:TODO|TBD|FIXME)\b|\[(?:Draft|Title|Takeaway|Comparison)\]/i.test(s))
+    if (
+      /\b(?:TODO|TBD|FIXME)\b|\[(?:Draft|Title|Takeaway|Comparison|Requester, problem, stakes and decision)\]/i.test(
+        s,
+      )
+    )
       add('writing.placeholder', at, 'Name the open question and who will resolve it.');
     if (/\b(?:best.in.class|game.chang(?:ing|er)|seamless(?:ly)?|obviously|guaranteed)\b/i.test(s))
       add('writing.precision', at, 'Replace the assertion with an observable outcome.', 'review');
@@ -108,10 +153,7 @@ export function auditEditorial(input: string, format: 'html' | 'md', key: string
         headers[0] || '',
       );
     if (risk < 0 && !compare) continue;
-    if (
-      risk < 0 &&
-      (!vendor || (headers.length === 2 && /evidence|settles|check|pass/i.test(headers[1])))
-    )
+    if (risk < 0 && (!vendor || (headers.length === 2 && /evidence|settles|check|pass/i.test(headers[1]))))
       continue;
     if (rows.some((row) => row.some((cell) => attr(cell, 'colspan') || attr(cell, 'rowspan'))))
       add('table.span', at, 'Keep one unmerged cell for each field.');
@@ -119,11 +161,7 @@ export function auditEditorial(input: string, format: 'html' | 'md', key: string
       !rows.length ||
       rows.some((row) => row.length !== headers.length || row.some((cell) => blank(text(cell))))
     )
-      add(
-        'table.incomplete',
-        at,
-        'Fill every cell. Label open questions with the next verification step.',
-      );
+      add('table.incomplete', at, 'Fill every cell. Label open questions with the next verification step.');
     if (risk >= 0) {
       risks++;
       for (const [field, re] of [
@@ -155,8 +193,7 @@ export function auditEditorial(input: string, format: 'html' | 'md', key: string
     for (const [i, row] of rows.entries()) {
       const label = row[0] ? text(row[0]) : '';
       const location = at + ' row ' + (i + 1) + ' · ' + label;
-      if (labels.has(label.toLowerCase()))
-        add('comparison.duplicate', location, 'Use each criterion once.');
+      if (labels.has(label.toLowerCase())) add('comparison.duplicate', location, 'Use each criterion once.');
       labels.add(label.toLowerCase());
       const periods = new Set<string>();
       const currencies = new Set<string>();
@@ -164,9 +201,7 @@ export function auditEditorial(input: string, format: 'html' | 'md', key: string
         if (!j) continue;
         const s = text(cell);
         const where = location + ' / ' + headers[j];
-        const refs = [...s.matchAll(/\[(\d+(?:\s*,\s*\d+)*)\]/g)].flatMap((m) =>
-          m[1].split(',').map(Number),
-        );
+        const refs = [...s.matchAll(/\[(\d+(?:\s*,\s*\d+)*)\]/g)].flatMap((m) => m[1].split(',').map(Number));
         if (refs.some((ref) => lists.length !== 1 || !lists[0][ref - 1]))
           add('evidence.reference', where, 'Resolve the numbered reference to a linked source.');
         const open =
@@ -189,8 +224,7 @@ export function auditEditorial(input: string, format: 'html' | 'md', key: string
           );
         if (
           failed &&
-          (!/\b(expected|criterion|requirement)\b/i.test(s) ||
-            !/\b(observed|actual|measured)\b/i.test(s))
+          (!/\b(expected|criterion|requirement)\b/i.test(s) || !/\b(observed|actual|measured)\b/i.test(s))
         )
           add('evidence.failure', where, 'State the agreed expectation and observed mismatch.');
         if (/[$€£]|\b(?:USD|EUR|GBP)\b/.test(s)) {
@@ -209,8 +243,7 @@ export function auditEditorial(input: string, format: 'html' | 'md', key: string
           'Confirm a common currency and record any exchange rate.',
           'review',
         );
-      if (periods.size > 1)
-        add('comparison.units', location, 'Normalize prices to the same billing period.');
+      if (periods.size > 1) add('comparison.units', location, 'Normalize prices to the same billing period.');
     }
   }
   if (vendor && !comparisons)

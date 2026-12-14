@@ -65,7 +65,7 @@ Run forgeDocument plan vendor-selection --organization "Example Studio". Use the
 
 ## Review and handoff
 
-Lead with the decision and its status. Explain what changes the recommendation. Attribute claims, date time-sensitive evidence, distinguish examples from actual prices and label proposed roles. An undocumented result stays open. Only a demonstrated mismatch against an agreed criterion fails. In a vendor evaluation, disclose relationships, compare the same workload and specify the acceptance evidence.
+Introduce the requester, problem, consequence and decision before the recommendation. Keep the ask visible in the opening. Lead later sections with the takeaway. Explain what changes the recommendation. Attribute claims, date time-sensitive evidence, distinguish examples from actual prices and label proposed roles. An undocumented result stays open. Only a demonstrated mismatch against an agreed criterion fails. In a vendor evaluation, disclose relationships, compare the same workload and specify the acceptance evidence.
 
 Run the four checks in [the quality audit](../voice/document-quality-audit.md). Verify the takeaway, arithmetic, reasoning and scan order. Check links, fonts, tables, page breaks and grayscale output. Inspect narrow screens for HTML. The CLI flags some broad capability claims for review in both HTML and Markdown. A warning asks for evidence and does not establish a defect. Automated checks cannot establish factual accuracy or enforce judgment. For repeatable handoffs keep the source, profile, issuer, kit version and render command together.
 
