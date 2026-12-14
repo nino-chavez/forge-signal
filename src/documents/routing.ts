@@ -1,5 +1,5 @@
 import { parse, type DefaultTreeAdapterMap } from 'parse5';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -15,6 +15,38 @@ export interface Organization {
   sectionIds?: Record<string, string[]>;
   delivery: string;
   sections: Record<string, string[]>;
+}
+
+function versionOrder(a: string, b: string) {
+  const parts = (v: string) => v.split(/[.-]/).map((p) => (/^\d+$/.test(p) ? Number(p) : p));
+  const x = parts(a), y = parts(b);
+  for (let i = 0; i < Math.max(x.length, y.length); i++) {
+    if (x[i] === y[i]) continue;
+    if (x[i] === undefined) return -1;
+    if (y[i] === undefined) return 1;
+    if (typeof x[i] === 'number' && typeof y[i] === 'number') return (x[i] as number) - (y[i] as number);
+    return String(x[i]) < String(y[i]) ? -1 : 1;
+  }
+  return 0;
+}
+
+// A path segment of exactly `*` stands for an installed version folder, such as a
+// plugin cache that keeps one folder per release. It resolves to the highest version
+// that contains the rest of the path, so a plugin update does not break the rule.
+export function resolveVersioned(path: string): string {
+  const at = path.split(sep).indexOf('*');
+  if (at < 0) return path;
+  const segments = path.split(sep);
+  const parent = segments.slice(0, at).join(sep) || sep;
+  const rest = segments.slice(at + 1);
+  const found: string | undefined = (existsSync(parent) ? readdirSync(parent) : [])
+    .filter((name) => !name.startsWith('.'))
+    .sort(versionOrder)
+    .reverse()
+    .map((name): string => resolveVersioned(join(parent, name, ...rest)))
+    .find((candidate) => existsSync(candidate));
+  if (!found) throw Error('No installed version under ' + parent + ' contains ' + join(...rest));
+  return found;
 }
 
 const configFile = fileURLToPath(new URL('../../.forge/documents.json', import.meta.url));
@@ -35,7 +67,12 @@ export function organizations(file = configFile): Organization[] {
     )
   )
     throw Error('Invalid organization rules in ' + file);
-  return rules;
+  return rules.map((rule) => ({
+    ...rule,
+    skill: resolveVersioned(rule.skill),
+    stylesheet: resolveVersioned(rule.stylesheet),
+    template: resolveVersioned(rule.template),
+  }));
 }
 
 export function organization(rules: Organization[], paths: string[], text = '', requested?: string) {
