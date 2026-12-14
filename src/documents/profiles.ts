@@ -9,7 +9,7 @@ export const profiles = {
     pages: [
       ['Decision', 'What would change the choice', 'Next steps'],
       ['Comparison', 'Questions for the vendors', 'Year-one cost'],
-      ['Validation', 'Acceptance checks', 'How to decide'],
+      ['Validation', 'Acceptance checks', 'Risks', 'How to decide'],
     ],
   },
   'solution-plan': {
@@ -54,7 +54,10 @@ export function plan(key: string) {
         '# ' + (i ? label : '[Title]'),
         '[Takeaway]',
         ...(key === 'vendor-selection' && i === 1 ? ['[Comparison]'] : []),
-        ...sections.flatMap((section) => ['## ' + section, '[Draft]']),
+        ...sections.flatMap((section) => [
+          '## ' + section,
+          section.startsWith('Risks') ? '[Risk register]' : '[Draft]',
+        ]),
       ].join('\n\n'),
     )
     .join('\n\n---\n\n');
@@ -64,11 +67,15 @@ export function plan(key: string) {
     job,
     voice: 'docs/voice/' + guide + '-voice.md',
     audit: 'docs/voice/document-quality-audit.md',
+    editorial: 'docs/guides/editorial-review.md',
     layout: 'decision-brief/v1',
     review: [
       'Lead each page with a conclusion. State the decision status and material risk.',
       'Link factual claims to evidence. Label proposals, assumptions and illustrative numbers.',
       'Missing evidence stays open. Only observed mismatches against agreed criteria count as failures.',
+      'Use one criterion per row. Give every supplier cell a direct link, a numbered source or Open with a verification step.',
+      'Record each conditional risk, impact, mitigation, proposed or confirmed owner and checkpoint.',
+      'Run document check with --strict and the issuer writing check. Resolve findings before release.',
       'Show the arithmetic. Use a table for comparisons. Verify layout and links in both outputs.',
     ],
     template: '<!-- forge-document: ' + key + ' -->\n' + template + '\n',
@@ -104,7 +111,8 @@ export function parseDocument(source: string) {
   const key = match[1];
   const spec = profile(key);
   const body = source.slice(match[0].length);
-  if (/\[(Title|Takeaway|Draft|Comparison)\]/.test(body)) throw Error('Complete the draft placeholders');
+  if (/\[(Title|Takeaway|Draft|Comparison|Risk register)\]/.test(body))
+    throw Error('Complete the draft placeholders');
   const parts = body.split(/\r?\n---\r?\n/);
   if (parts.length !== spec.pages.length)
     throw Error('Expected ' + spec.pages.length + ' pages separated by ---');
@@ -122,7 +130,7 @@ export function parseDocument(source: string) {
         blocks.push({ kind: 'section', runs: inline(t.tokens) });
       } else if (t.type === 'paragraph') {
         blocks.push({ kind: blocks.length === 1 ? 'lead' : 'body', runs: inline(t.tokens) });
-      } else if (t.type === 'table' && t.header.length >= 2 && t.header.length <= 4 && t.rows.length) {
+      } else if (t.type === 'table' && t.header.length >= 2 && t.header.length <= 5 && t.rows.length) {
         const rows = [t.header, ...t.rows].map((row) =>
           row.map((cell: { tokens: Token[] }) => inline(cell.tokens)),
         );
@@ -138,8 +146,8 @@ export function parseDocument(source: string) {
       throw Error(label + ': expected title, takeaway and populated sections: ' + sections.join(', '));
     if (key === 'vendor-selection' && index === 1) {
       const table = blocks.find((b) => b.kind === 'table');
-      if (!table || table.rows[0].length < 3 || !table.rows.flat(2).some((r) => r.href))
-        throw Error('Include a criterion column, vendor columns and source links in the comparison');
+      if (!table || table.rows[0].length < 3)
+        throw Error('Include a criterion column and at least two vendor columns in the comparison');
     }
     return { label, blocks };
   });
@@ -154,7 +162,8 @@ export function evidenceWarnings(source: string) {
     .replace(/<[^>]*>/g, ' ')
     .replace(/\*\*/g, '')
     .replace(/\s+/g, ' ');
-  const claims = /\b(?:neither (?:vendor|tool|platform|provider|supplier) (?:offers|supports|provides|can|has shown|has demonstrated)|no supported (?:install|integration)|(?:does not|doesn't|cannot) support|unknown until)\b[^.!?|]{0,105}/gi;
+  const claims =
+    /\b(?:neither (?:vendor|tool|platform|provider|supplier) (?:offers|supports|provides|can|has shown|has demonstrated)|no supported (?:install|integration)|(?:does not|doesn't|cannot) support|unknown until)\b[^.!?|]{0,105}/gi;
   return [...new Set(plain.match(claims) || [])].map(
     (claim) => 'Evidence review: confirm the scope and source, or mark open: ' + claim.trim(),
   );

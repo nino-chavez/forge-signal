@@ -1,0 +1,45 @@
+# Editorial review for decision documents
+
+Use the same source and review rules in Claude Code and Codex. Record one of three outcomes for the draft. **Revise** means a required field or writing check failed. **Review** means a person must inspect a claim. **Pass** means the automated checks found no issues. The outcome applies to the writing. A supplier can only fail a test when the evidence shows a mismatch.
+
+## Start with the decision
+
+Name the reader, the action requested, the recommendation and the condition that would change it. Keep proposals separate from approved decisions. Identify commercial relationships and use identical criteria for each supplier.
+
+## Trace each consequential claim
+
+| Evidence state | What belongs in the brief |
+|---|---|
+| Documented | Name the publisher and scope. Link the relevant section and record its date for changing terms. |
+| Observed | Give the environment, test date and record. For a failure, state the expected result and the actual result. |
+| Inferred or illustrative | Label the assumption, show the calculation and say what would change the conclusion. |
+| Open | State the missing answer, the action to verify it and who needs it by which decision point. |
+
+A missing listing gives us a question. A retired component tells us about that release. Before ruling out a product, verify the current alternative. If sources disagree, preserve both dates and ask for a scoped answer. Check that each source supports the wording, even when the link resolves.
+
+## Make offers comparable
+
+Use one Criterion column and one column for each named supplier. Include fit for the intended use, evidence for the acceptance test and comparable costs. Keep the period, currency, volume, service tier and tax assumptions consistent. Show the arithmetic. Give each supplier cell its own named web link, a numbered reference such as [1] to a linked item in a single ordered Sources list, or an action such as “Open. Ask for a dated quote.” A reference list alone cannot establish which source supports a claim.
+
+## Make each risk actionable
+
+Use one row per risk with five fields. Start with an “If” or “When” condition. Describe its impact, the mitigation, a proposed or confirmed owner and a checkpoint. An observed incident needs a linked record. A proposed role is useful when staffing is open. Avoid invented assignments and calendar dates.
+
+## Review the actual source
+
+After installation, run these commands from the repository root. The first input is intentionally flawed. Expect a nonzero exit.
+
+```sh
+node dist/cli/index.js document audit examples/decision-review/practice.md --profile vendor-selection --strict --json
+node dist/cli/index.js document check examples/decision-review/brief.md --strict
+```
+
+Use audit for standalone Markdown or HTML without a layout. Use check with the document profile and issuer for the complete structural check. Render generic briefs from the checked Markdown. For an organization, run its writing scanner and print workflow as well. Strict mode stops on review prompts too. Keep the report with the source revision and resolve false positives by inspection. A nonzero exit requires inspection even when a malformed input produces no JSON.
+
+The checker reads headings, paragraphs, lists and table cells. It catches incomplete comparisons, broken source numbering, missing risk fields, placeholders, broad negative claims, some promotional terms and punctuation. It skips marked code and quotations in prose checks. Explicit evidence and table checks still apply. It never fetches sources. Human reviewers verify accuracy, attribution, commercial equivalence, meaning, voice and the rendered output. The rules target English briefs.
+
+## Run a team exercise
+
+Run `npm run build:review` to produce `output/decision-review.html`. Open it locally. Share that single file for a workshop with no repository access, credentials or installation. It bundles the same editorial checks, a fictional draft, a worked example and software notices. Use approved inputs only. Downloaded findings can include excerpts.
+
+Have two reviewers assess the practice case separately. Ask which supplier they would choose, which claims they would defer and what new evidence would change the recommendation. Compare the findings and agree on one verification action with an owner and checkpoint. Record disagreements before changing the standard. This exercise measures agreement on one sample, not adoption or business impact.

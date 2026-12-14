@@ -57,7 +57,7 @@ function digest(path: string) {
 }
 
 export function organizationPlan(key: string, rule: Organization) {
-  const { reader, job, voice, audit, review } = plan(key);
+  const { reader, job, voice, audit, editorial, review } = plan(key);
   const sections = Object.hasOwn(rule.sections, key) ? rule.sections[key] : [];
   return {
     profile: key,
@@ -65,6 +65,7 @@ export function organizationPlan(key: string, rule: Organization) {
     job,
     voice,
     audit,
+    editorial,
     review,
     organization: rule.name,
     layout: 'organization-html',

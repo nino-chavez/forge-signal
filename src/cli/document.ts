@@ -1,7 +1,8 @@
 import type { Command } from 'commander';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { basename, dirname, extname, join } from 'node:path';
-import { plan, profiles, evidenceWarnings } from '../documents/profiles.js';
+import { auditEditorial } from '../documents/editorial.js';
+import { plan, profiles } from '../documents/profiles.js';
 import {
   organization,
   organizations,
@@ -33,6 +34,28 @@ export function registerDocuments(program: Command) {
         options.template ? spec.template : JSON.stringify({ ...spec, configured }, null, 2) + '\n',
       );
     });
+  command
+    .command('audit <source>')
+    .description('Review editorial content only, independent of layout or organization settings')
+    .requiredOption('--profile <profile>', 'Decision profile')
+    .option('--strict', 'Block on human review prompts too')
+    .option('--json', 'Return a machine-readable report')
+    .action(async (source, options) => {
+      const format = extname(source).toLowerCase();
+      if (!['.md', '.html'].includes(format)) throw Error('Expected a .md or .html file');
+      const text = await readFile(source, 'utf8');
+      const report = auditEditorial(text, format === '.md' ? 'md' : 'html', options.profile);
+      const blocked = report.errors > 0 || Boolean(options.strict && report.reviews);
+      if (options.json) console.log(JSON.stringify({ ...report, blocked }));
+      else {
+        for (const f of report.findings)
+          console.error(`[${f.severity}] ${f.rule} | ${f.location} | ${f.message}`);
+        console.log(
+          `Editorial review: ${report.verdict} (${report.errors} errors, ${report.reviews} review prompts). Verify sources separately.`,
+        );
+      }
+      if (blocked) process.exitCode = 1;
+    });
   for (const action of ['check', 'render']) {
     command
       .command(action + ' <source>')
@@ -42,12 +65,20 @@ export function registerDocuments(program: Command) {
           : 'Write matching HTML and PDF beside the source',
       )
       .option('--profile <profile>', 'Validate the ordered organization section IDs for this profile')
+      .option('--strict', 'Require resolution of review prompts as well as errors')
+      .option('--json', 'Return machine-readable editorial findings for check')
       .option('--kit <path>', 'Forge Brand kit with adjacent fonts directory')
       .option('--organization <name>', 'Use a configured organization template')
       .option('--out <directory>', 'Output directory for render')
       .action(async (source, options) => {
         const text = await readFile(source, 'utf8');
-        for (const warning of evidenceWarnings(text)) console.warn(warning);
+        const format = extname(source).toLowerCase();
+        if (options.json && action !== 'check') throw Error('Use --json with document check.');
+        const embedded = /^<!-- forge-document: ([a-z-]+) -->/.exec(text)?.[1];
+        if (embedded && options.profile && embedded !== options.profile)
+          throw Error('Profile differs from the document marker.');
+        const key = options.profile || embedded;
+        if (!key) throw Error('Supply --profile for HTML or a document marker in Markdown.');
         const dir = options.out || dirname(source);
         const rule = organization(
           organizations(),
@@ -62,25 +93,37 @@ export function registerDocuments(program: Command) {
                 rule.skill +
                 ' then run document check on the HTML.',
             );
-          checkOrganization(text, source, rule, options.profile);
-          console.log(
-            'Organization landmarks and stylesheet match. Check voice, pagination, fonts and evidence separately.',
-          );
+          checkOrganization(text, source, rule, key);
+        } else if (format !== '.md') {
+          throw Error('Expected a Markdown file or configured organization HTML.');
+        }
+        const report = auditEditorial(text, format === '.md' ? 'md' : 'html', key);
+        const blocked = report.errors > 0 || (options.strict && report.reviews > 0);
+        if (!options.json) {
+          for (const f of report.findings)
+            console.error(`[${f.severity}] ${f.rule} | ${f.location} | ${f.message}`);
+        }
+        if (blocked) {
+          if (options.json) console.log(JSON.stringify({ ...report, blocked: true }));
+          process.exitCode = 1;
           return;
         }
-        if (extname(source).toLowerCase() !== '.md') throw Error('Expected a Markdown file (.md)');
-        const { render } = await import('../documents/render.js');
-        const output = await render(text, options.kit);
-        if (action === 'render') {
-          await mkdir(dir, { recursive: true });
-          for (const type of ['html', 'pdf'] as const) {
-            const target = join(dir, basename(source, extname(source)) + '.' + type);
-            await writeFile(target, output[type]);
-            console.log(target);
+        if (!rule) {
+          const { render } = await import('../documents/render.js');
+          const output = await render(text, options.kit);
+          if (action === 'render') {
+            await mkdir(dir, { recursive: true });
+            for (const type of ['html', 'pdf'] as const) {
+              const target = join(dir, basename(source, extname(source)) + '.' + type);
+              await writeFile(target, output[type]);
+              console.log(target);
+            }
           }
-        } else
+        }
+        if (options.json) console.log(JSON.stringify({ ...report, blocked: false }));
+        else if (action === 'check')
           console.log(
-            'Structure and page fit passed. Review sources, voice and rendered pages separately.',
+            'Automated checks complete. Verify the source claims and rendered pages manually.',
           );
       });
   }

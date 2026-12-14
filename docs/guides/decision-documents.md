@@ -27,11 +27,13 @@ If the issuer appears in configured, select it explicitly with --organization "N
 ```sh
 forgeDocument plan vendor-selection --template > selection.md
 # Fill in the draft before running these commands.
-forgeDocument check selection.md
-forgeDocument render selection.md --out review
+forgeDocument check selection.md --strict
+forgeDocument render selection.md --strict --out review
 ```
 
-Preserve the profile comment and section names. Change page titles to fit the decision. Each page starts with a title and takeaway. Use blank lines between paragraphs, **bold** labels, named absolute web links and two to four column tables. Put a horizontal rule on its own line between pages. Replace [Comparison] with a Markdown table. The comparison needs a criterion, at least two vendors and linked evidence. The format intentionally rejects raw HTML, lists, images, nested headings and oversized pages. Use a different approved template for a long report. Render replaces same-named HTML and PDF outputs.
+Preserve the profile comment and section names. Change page titles to fit the decision. Each page starts with a title and takeaway. Use blank lines between paragraphs, **bold** labels, named absolute web links and tables with two to five columns. Put a horizontal rule on its own line between pages. Replace [Comparison] with a Markdown table.
+
+Replace [Risk register] with the five fields in [editorial review](editorial-review.md). The comparison needs a criterion, at least two vendors and linked evidence. The format intentionally rejects raw HTML, lists, images, nested headings and oversized pages. Use a different approved template for a long report. Render replaces same-named HTML and PDF outputs.
 
 The decision-brief/v1 layout repeats the profile, page role and folio. Compare options in aligned columns and reserve the final section for the decision rule. This applies Forge Design's distinction between a recurring visual signature and composition. Its website playbook supplies design principles, not a print stylesheet. The responsive HTML and US Letter PDF share a block model, type scale, colors, fonts and column ratios. The PDF fixes pagination. Browser line wrapping can vary.
 
@@ -59,7 +61,7 @@ Create .forge/documents.json at the checkout root. Git ignores it. Use absolute 
 }]
 ```
 
-Run forgeDocument plan vendor-selection --organization "Example Studio". Use the returned source template, copy its stylesheet beside the HTML and run forgeDocument check draft.html --profile vendor-selection --organization "Example Studio". Review the reported stylesheet fingerprint when updating a kit. The generic renderer refuses to restyle routed documents.
+Run forgeDocument plan vendor-selection --organization "Example Studio". Use the returned source template, copy its stylesheet beside the HTML and run forgeDocument check draft.html --strict --profile vendor-selection --organization "Example Studio". Review the reported stylesheet fingerprint when updating a kit. The generic renderer refuses to restyle routed documents.
 
 ## Review and handoff
 
