@@ -1,5 +1,7 @@
 # Forge Signal
 
+For vendor selection, solution plans, ADRs and client recommendations, use the [shared decision document workflow](docs/guides/decision-documents.md) before generic mode selection. Run `forge document plan <profile>` and use the issuer’s approved template. Apply the [editorial review](docs/guides/editorial-review.md) to the source before handoff.
+
 Voice-aware content generation with mode-specific AI pipelines and multi-format export.
 
 ## Why

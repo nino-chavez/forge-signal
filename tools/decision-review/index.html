@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Decision review · Forge Signal</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1400px;padding:3vw;color:#172f38;background:#f6f6f1;font:16px/1.5 system-ui}h1{font:clamp(32px,4vw,56px)/1.1 Georgia,serif;letter-spacing:-1px;margin:.4em 0}header{border-top:4px solid #172f38;padding-top:14px}small{font-size:12px;letter-spacing:1.5px;font-weight:700}p{max-width:78ch;margin:.6em 0}button,select{background:#fff;color:inherit;padding:9px 13px;border:1px solid #99aeaf;border-radius:5px;font:inherit;cursor:pointer}button:hover{border-color:#172f38}button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #118296}#run{background:#124e4c;color:white;font-weight:600}nav,form{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0}main{display:grid;grid-template-columns:1.1fr 1fr;gap:24px}section{min-width:0}textarea{font:14px/1.6 ui-monospace,monospace;resize:vertical;width:100%;padding:18px;border:1px solid #b9c9c5;height:58vh;min-height:300px;border-radius:6px}#report{max-height:58vh;overflow:auto}article{background:white;padding:14px;border-bottom:1px solid #c5ced0;overflow-wrap:anywhere}article b{color:#893f21}article.review b{color:#205876}h2{font-size:18px;margin:4px 0 10px}details{margin:16px 0}summary{cursor:pointer;font-weight:600}pre{white-space:pre-wrap}footer{border-top:1px solid #b9c9c5;margin-top:22px;font-size:14px}label{font-weight:600} @media(max-width:800px){main{grid-template-columns:1fr}textarea{height:42vh}#report{max-height:none}}
+</style></head><body>
+<header><small>FORGE SIGNAL &nbsp; / &nbsp; OFFLINE WORKSHOP</small><h1>Review a decision brief</h1>
+<p>Which claims could change the decision? Check the draft, fix the most consequential finding and compare your reasoning with the worked example.</p></header>
+<details open><summary>Practice case · Archive purchase</summary>
+<p>Two fictional offers cover 20 editors and the same storage. Cedar quotes $120 per month and documents CSV export. Bay quotes $1,680 per year and supplied no export sample. Neither restore has been tested. The sample links are placeholders for fictional records.</p>
+<p>Compare annual cost, request the missing evidence and propose a restore test. Decide who would act if an editor needed administrator access.</p></details>
+<nav><button id="practice">Practice draft</button><button id="brief">Worked example</button><button id="clear">Clear</button></nav>
+<form id="controls"><label for="profile">Decision</label><select id="profile"></select><label for="format">Source</label><select id="format"><option value="md">Markdown</option><option value="html">HTML</option></select><button id="run">Review text</button><button type="button" id="save" disabled>Save findings</button></form>
+<main><section><h2><label for="draft">Editable source</label></h2><textarea id="draft" spellcheck="false" autocomplete="off"></textarea></section><section><h2 id="summary" aria-live="polite">Findings</h2><div id="report"></div></section></main>
+<footer><p>Runs in this browser. No uploads, network requests or saved drafts. A saved report includes excerpts. Use approved material only. Review sources, brand, layout and the final decision separately.</p><details><summary>Licenses</summary><pre>LICENSES</pre></details></footer>
+<script>PROGRAM</script></body></html>

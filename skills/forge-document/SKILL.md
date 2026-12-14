@@ -1,0 +1,17 @@
+---
+name: forge-document
+description: Use Forge Signal to write, revise or render internal vendor comparisons, selection briefs, solution proposals, architecture decision records (ADRs), and client decision recommendations. Apply before choosing a template or visual style. Excludes general research replies, decks and implementation manuals.
+---
+
+# Decision documents
+
+Read applicable workspace AGENTS.md instructions first. Keep one editable source and identify rendered snapshots. Locate Forge Signal from this SKILL.md's real path (two directories above its folder), FORGE_SIGNAL_ROOT, or the current Forge Signal checkout. Read docs/guides/decision-documents.md there. Use absolute source and output paths in the user's project. Keep sensitive material out of Forge Signal.
+
+Choose the profile by who needs to decide what. An internal vendor comparison uses vendor-selection even when engineering checks are required. A proposal to an internal team uses solution-plan. An architecture decision record uses adr. Advice written directly for a client sponsor uses client-recommendation. Preserve explicit user choices.
+
+Run node "$root/dist/cli/index.js" document plan <profile> --context "<project-directory>" from the user's project. If a named organization appears in configured, repeat with --organization "<name>". Read the returned voice, editorial and audit files under the repo root. Honor the reader, job, approved kit and status. A native editing surface can hold a draft. Deliver the requested formats using the plan's rendering path.
+
+For organization-html, follow the returned delivery instructions, read the returned skill and use its actual HTML template and stylesheet. Check the HTML with document check <file.html> --strict --profile <profile> --organization "<name>" using the planned section IDs. Follow the kit's print instructions. For decision-brief/v1, fill the template and run document check and document render with --strict on that source. Inspect all pages. Distinguish open questions from observed failures and report any unavailable checks. Never substitute an unapproved style when a kit is missing.
+
+
+Apply the same evidence and writing checks to both paths. Compare each vendor on the same basis with a source or an explicit open action per cell. Describe risks with condition, impact, mitigation, role and checkpoint. Run the issuer writing check on visible prose. In standalone review use document audit <source> --profile <profile> --strict --json. Keep editorial findings separate from supplier pass or failure. Never label a document ready based on automated checks alone.

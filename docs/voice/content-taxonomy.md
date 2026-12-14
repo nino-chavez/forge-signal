@@ -1,5 +1,7 @@
 # Signal Forge Content Taxonomy
 
+For vendor selection, solution plans, ADRs and client recommendations, use the [shared decision document workflow](../guides/decision-documents.md) before generic mode selection. Run `forge document plan <profile>` and use the issuer’s approved template.
+
 ## Purpose
 
 This document describes writing guidance for different reader jobs. The runtime registers four modes: `thought-leadership`, `architecture`, `advisory`, and `documentation`. Internal Strategy below is an additional writing guide, not another registered mode. Each keeps the same evidence standard while changing how the reader encounters the argument.
@@ -210,7 +212,7 @@ The following is a common shape, not a mandatory layout:
 - `proposal` - Technical or business proposal
 
 ### Workflow
-Internal Strategy documents should **not** run through the ghost-writer/copywriter pipeline, which applies blog voice. Write the markdown directly in the correct format, then convert to HTML + Word.
+Write Internal Strategy content directly. Use the selected document profile and issuer template to produce the requested formats.
 
 ```
 Raw Input → Direct Format (no AI rewrite) → md-to-docs converter → Final

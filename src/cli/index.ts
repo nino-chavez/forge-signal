@@ -6,6 +6,7 @@
  */
 
 import { Command } from 'commander';
+import { registerDocuments } from './document.js';
 import inquirer from 'inquirer';
 import dotenv from 'dotenv';
 import { readFileContent } from '../core/utils/file-utils.js';
@@ -38,7 +39,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 // Load environment variables
-dotenv.config();
+dotenv.config({ quiet: true });
 
 // Register built-in content modes, voices, workflows, and templates
 registerBuiltInPresets();
@@ -52,6 +53,7 @@ program
 
 // Register agentic commands (forge agent ...)
 registerAgenticCommands(program);
+registerDocuments(program);
 
 // Valid content types
 const VALID_TYPES = ['deck', 'pov', 'paper', 'guide', 'reference', 'tutorial', 'explanation'];
@@ -433,4 +435,4 @@ themesCommand
     console.log('');
   });
 
-program.parse();
+program.parseAsync().catch(error => { console.error(error.message); process.exitCode = 1; });

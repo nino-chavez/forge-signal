@@ -1,5 +1,7 @@
 # forge-signal — Domain Glossary
 
+For vendor selection, solution plans, ADRs and client recommendations, use the [shared decision document workflow](docs/guides/decision-documents.md) before generic mode selection. Run `forge document plan <profile>` and use the issuer’s approved template.
+
 This file is the canonical glossary for forge-signal. Use these terms exactly. Skills, agents, and contributors should reference this file before inventing new vocabulary.
 
 For the deep authoritative voice and pipeline documentation, see [`docs/voice/`](./docs/voice/).
