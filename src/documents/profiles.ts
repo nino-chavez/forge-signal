@@ -173,7 +173,11 @@ export function evidenceWarnings(source: string) {
     .replace(/\s+/g, ' ');
   const claims =
     /\b(?:neither (?:vendor|tool|platform|provider|supplier) (?:offers|supports|provides|can|has shown|has demonstrated)|no supported (?:install|integration)|(?:does not|doesn't|cannot) support|unknown until)\b[^.!?|]{0,105}/gi;
-  return [...new Set(plain.match(claims) || [])].map(
+  // A missing document does not establish that an event never happened.
+  // Flag universal negatives for a scoped source check, including table captions.
+  const absence =
+    /\b(?:(?:no one|nobody) has (?:yet |ever )?(?:shown|demonstrated|tested|installed|run)|we (?:have not|haven't|never) (?:run|installed|tested) (?:either|any|both)|no (?:independent |working |negotiated |verified |documented )?(?:test results?|trials?|integrations?|installations?|agreements?|quotes?)\b[^.!?|]{0,90}?\bexist(?:s)?)\b[^.!?|]{0,90}/gi;
+  return [...new Set([...(plain.match(claims) || []), ...(plain.match(absence) || [])])].map(
     (claim) => 'Evidence review: confirm the scope and source, or mark open: ' + claim.trim(),
   );
 }

@@ -311,3 +311,21 @@ test('alternative wording and anonymous source checks', () => {
     ),
   );
 });
+
+test('absence of supplied results cannot establish a universal negative', () => {
+  for (const assertion of [
+    'No one has yet demonstrated the export.',
+    'We have not tested either application.',
+    'No independent test results or working installations exist for this project.',
+  ])
+    assert.equal(evidenceWarnings(assertion).length, 1);
+  assert.deepEqual(
+    evidenceWarnings('The supplied packet contains no test results. Ask for the pilot log.'),
+    [],
+  );
+  assert.ok(
+    issues('<table><caption>No working integration exists.</caption></table>', 'html').includes(
+      'evidence.scope',
+    ),
+  );
+});
