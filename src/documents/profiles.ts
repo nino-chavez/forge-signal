@@ -70,6 +70,7 @@ export function plan(key: string) {
     editorial: 'docs/guides/editorial-review.md',
     layout: 'decision-brief/v1',
     review: [
+      'Before drafting, run document review route. Follow docs/guides/coordinated-review.md for escalation and blind handoff.',
       'Open with the requester, problem, stakes and decision before advice. Lead later sections with takeaways.',
       'Omit reading instructions and optional contents unless navigation needs them. Use descriptive links in prose.',
       'Read the complete render as a newcomer. Blind reviews include every page, cover through sources.',

@@ -5,6 +5,8 @@ description: Use Forge Signal to write, revise or render internal vendor compari
 
 # Decision documents
 
+Before drafting, follow [coordinated review](../../docs/guides/coordinated-review.md). Run `document review route` with the actual writer and any escalation trigger. Use the other family for decision reviews and both for a bakeoff and its consolidated final.
+
 Read applicable workspace AGENTS.md instructions first. Keep one editable source and identify rendered snapshots. Locate Forge Signal from this SKILL.md's real path (two directories above its folder), FORGE_SIGNAL_ROOT, or the current Forge Signal checkout. Read docs/guides/decision-documents.md there. Use absolute source and output paths in the user's project. Keep sensitive material out of Forge Signal.
 
 Choose the profile by who needs to decide what. An internal vendor comparison uses vendor-selection even when engineering checks are required. A proposal to an internal team uses solution-plan. An architecture decision record uses adr. Advice written directly for a client sponsor uses client-recommendation. Preserve explicit user choices.
