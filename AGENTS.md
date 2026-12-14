@@ -1,6 +1,8 @@
 # Forge Signal
 > Voice-aware content generation CLI with multi-format export
 
+For vendor selection, solution plans, ADRs and client recommendations, use the [shared decision document workflow](docs/guides/decision-documents.md) before generic mode selection. Run `forge document plan <profile>` and use the issuer’s approved template.
+
 ## Docs Index
 
 ### AI SDKs

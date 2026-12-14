@@ -1,0 +1,4 @@
+interface:
+  display_name: "Forge Document"
+  short_description: "Plan and render consistent decision documents"
+  default_prompt: "Use $forge-document to prepare a decision brief for the specified reader."

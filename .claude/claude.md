@@ -1,5 +1,7 @@
 # Forge Signal - Project Instructions
 
+Apply the shared decision workflow in AGENTS.md first. The mode defaults below govern generic generation.
+
 Strategic content generation system producing high-fidelity text (emails, Word, PDF) and slides (PPTX/Google Slides) using multiple AI providers.
 
 **Tech Stack:** Node.js, TypeScript, CLI tool
@@ -11,7 +13,7 @@ Four content modes with distinct voice, structure, and workflows. Selecting the 
 | Mode | Use For | Voice | Guide |
 |------|---------|-------|-------|
 | Thought Leadership | Blog posts, POVs, reflections | Evidence-aware, reader-first, provisional where warranted | `/docs/voice/thought-leadership-voice.md` |
-| Solution Architecture | ADRs, specs, technical decks | Precise, definitive, diagram-heavy | `/docs/voice/solution-architecture-voice.md` |
+| Solution Architecture | ADRs, specs, technical decks | Precise, clear about evidence and status | `/docs/voice/solution-architecture-voice.md` |
 | Executive Advisory | Strategy decks, briefs, roadmaps | Confident consultant, outcome-focused | `/docs/voice/executive-advisory-voice.md` |
 | Documentation | Guides, tutorials, references | Instructional, direct, copy-paste ready | `/docs/voice/documentation-voice.md` |
 
@@ -23,7 +25,7 @@ Full taxonomy: `/docs/voice/content-taxonomy.md`
 
 **Thought Leadership:** State the controlling point within 150 words. Separate observed evidence, reported experience, and hypothesis. Show primary evidence when the claim depends on it. Preserve scope in both directions. Questions, self-correction, and open endings are optional and must be earned by the evidence. Do not turn session steering into POV movement.
 
-**Solution Architecture:** Lead with conclusions. Be definitive ("The system uses X" not "I think we should"). No fragments. Diagrams over prose. No provisional language.
+**Solution Architecture:** Lead with conclusions. Be definitive ("The system uses X" not "I think we should"). No fragments. Label assumptions and unresolved choices. Include diagrams when they clarify a relationship.
 
 **Executive Advisory:** Lead with business outcomes. Confident recommendations ("I recommend..." not "You might consider..."). Pattern recognition across industries. Consultant perspective.
 

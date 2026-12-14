@@ -19,7 +19,8 @@
     "docs:cross-check": "node tools/lib/cross-document-check.mjs",
     "test:cross-check": "node tools/lib/cross-document-check.mjs --selftest",
     "test:voice-rules": "tsx scripts/test-voice-rule-reconciliation.ts",
-    "test:demo-reel": "node scripts/test-demo-reel-stages.mjs"
+    "test:demo-reel": "node scripts/test-demo-reel-stages.mjs",
+    "test:documents": "tsx --test scripts/test-documents.ts"
   },
   "keywords": [
     "content-generation",
@@ -35,6 +36,8 @@
   "license": "MIT",
   "dependencies": {
     "@anthropic-ai/sdk": "^0.70.1",
+    "@fontsource/source-sans-3": "^5.3.2",
+    "@fontsource/source-serif-4": "^5.3.2",
     "@google/generative-ai": "^0.24.1",
     "commander": "^14.0.2",
     "docx": "^9.5.1",
@@ -45,6 +48,8 @@
     "inquirer": "^13.0.1",
     "marked": "^17.0.1",
     "openai": "^6.9.1",
+    "parse5": "^7.3.0",
+    "pdfkit": "^0.21.0",
     "pptxgenjs": "^4.0.1"
   },
   "devDependencies": {
@@ -54,6 +59,7 @@
     "@types/fs-extra": "11.0.4",
     "@types/inquirer": "9.0.9",
     "@types/node": "22.19.7",
+    "@types/pdfkit": "^0.17.7",
     "excalidraw-to-svg": "3.1.0",
     "puppeteer": "^23.11.1",
     "tsx": "4.21.0",

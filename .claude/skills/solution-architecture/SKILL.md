@@ -7,6 +7,8 @@ description: Create technical solution architecture documents following arc42 te
 
 Generate technical architecture documentation following arc42 template structure with definitive, implementation-ready specifications.
 
+For an internal evaluation or vendor choice, follow the shared decision workflow in AGENTS.md first. Use this guide for technical checks. For a standalone ADR, use the adr document profile. The full arc42 outline below applies only when the scope requires those views.
+
 ## When to Use This Skill
 
 - Documenting system architecture for development teams
@@ -223,10 +225,10 @@ Include for:
 - [ ] Implementation phases with success criteria
 
 ### Voice
-- [ ] No provisional language ("I think", "perhaps", "for now")
+- [ ] Label proposals, unresolved questions and assumptions
 - [ ] No rhetorical questions
 - [ ] No narrative storytelling
-- [ ] All statements definitive and implementable
+- [ ] Accepted decisions precise and implementable
 - [ ] Complete sentences throughout
 
 ### Precision
