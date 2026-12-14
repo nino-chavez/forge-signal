@@ -43,3 +43,9 @@ The checker reads headings, paragraphs, lists and table cells. It catches incomp
 Run `npm run build:review` to produce `output/decision-review.html`. Open it locally. Share that single file for a workshop with no repository access, credentials or installation. It bundles the same editorial checks, a fictional draft, a worked example and software notices. Use approved inputs only. Downloaded findings can include excerpts.
 
 Have two reviewers assess the practice case separately. Ask which supplier they would choose, which claims they would defer and what new evidence would change the recommendation. Compare the findings and agree on one verification action with an owner and checkpoint. Record disagreements before changing the standard. This exercise measures agreement on one sample, not adoption or business impact.
+
+## Read the complete document
+
+Open with the request, problem, stakes and decision. Use the cover if present. Put the recommendation after that context. Remove reading instructions and standalone contents unless the reader actually needs navigation or the issuer requires it. Link descriptive source names in prose. Reserve numbered references for dense tables with a clearly identified key. The checker flags common patterns. A reader judges whether the context explains the trade-off.
+
+For a blind review give each independent reviewer all rendered pages in order, including the cover, navigation, tables, notes and sources. Remove draft lineage and author metadata, preserve the issuer and source labels, and withhold the previous critique. Ask the reviewer to reconstruct the decision from the opening, then check every page for evidence, flow and legibility. Require a page count, page-specific findings and a verdict. Resolve material findings and review the complete new render before release. Label any text-only exercise as partial.

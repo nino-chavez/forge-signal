@@ -10,6 +10,8 @@ Quality gate for all Signal Forge content. Apply these four checks to every docu
 
 ### 1. "So What?" Placement
 
+**Opening exception.** Read the cover and first body page without a briefing. Identify the requester, problem, stakes and decision before the first recommendation. Cut generic navigation. Check whether every citation makes sense in print.
+
 **The test:** Read the first sentence of every section. Does it state the takeaway, or describe what the section contains?
 
 | Failing | Passing |

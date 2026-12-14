@@ -1,6 +1,10 @@
 <!-- forge-document: vendor-selection -->
 # Which archive service should we pilot?
 
+The archive team needs to choose a recovery service. A slow restore could leave 20 editors without access to their files.
+
+## Recommendation
+
 We recommend a replay test before we choose a supplier. The two fictional quotes differ by $240 a year, but we still need to verify the recovery time.
 
 ## What would change the choice

@@ -24,6 +24,10 @@ const comparison = [
 function draft(key: string) {
   return plan(key)
     .template.replace('[Title]', 'A & B')
+    .replace(
+      '[Requester, problem, stakes and decision]',
+      'Operations needs a supplier to recover missing records before the next audit.',
+    )
     .replaceAll('[Takeaway]', 'Review **both** choices.')
     .replaceAll('[Draft]', 'The team will confirm the scope.')
     .replace('[Comparison]', comparison)
@@ -154,10 +158,7 @@ test('one good link does not cover the other supplier or a failure', () => {
   assert.deepEqual(issues(unverified), ['evidence.cell', 'evidence.failure']);
   assert.deepEqual(
     issues(
-      unverified.replace(
-        'Failed',
-        'Failed. Expected 3 records, observed 2. [Log](https://example.org/log)',
-      ),
+      unverified.replace('Failed', 'Failed. Expected 3 records, observed 2. [Log](https://example.org/log)'),
     ),
     [],
   );
@@ -176,13 +177,9 @@ test('numbered references must resolve to a named source, not a random list', ()
   assert.ok(issues(body + list).includes('evidence.reference'));
   assert.deepEqual(issues(body + '\n\n## Sources' + list), []);
   assert.ok(
-    issues(body + '\n\n## Sources' + list.replace('https://', 'javascript:')).includes(
-      'evidence.reference',
-    ),
+    issues(body + '\n\n## Sources' + list.replace('https://', 'javascript:')).includes('evidence.reference'),
   );
-  assert.ok(
-    issues(body.replace('[1]', '[1, 2]') + '\n\n## Sources' + list).includes('evidence.reference'),
-  );
+  assert.ok(issues(body.replace('[1]', '[1, 2]') + '\n\n## Sources' + list).includes('evidence.reference'));
 });
 test('comparisons flag mixed periods, currencies, blank and duplicate columns', () => {
   const priced = vendor
@@ -197,9 +194,7 @@ test('missing risk fields block release and unverified events prompt review', ()
   for (const field of ['Impact', 'Mitigation', 'Owner', 'Checkpoint'])
     assert.ok(issues(vendor.replace(field, 'Other')).includes('risk.' + field.toLowerCase()));
   assert.ok(issues(vendor.replace('If costs rise', 'Costs will rise')).includes('risk.condition'));
-  assert.ok(
-    issues(vendor.replace('If costs rise', 'Observed cost increase')).includes('risk.observation'),
-  );
+  assert.ok(issues(vendor.replace('If costs rise', 'Observed cost increase')).includes('risk.observation'));
   assert.ok(issues(vendor.replace('Buyer', 'To assign')).includes('table.incomplete'));
 });
 test('protected examples and markup stay outside the writing scan', () => {
@@ -215,4 +210,19 @@ test('protected examples and markup stay outside the writing scan', () => {
     'evidence.scope',
   ]);
   assert.deepEqual(check('<script>alert(1)</script>'), ['document.empty']);
+});
+
+test('the cover and first paragraph must frame the decision before advice', () => {
+  const old =
+    '<p class="cover__eyebrow">Internal decision</p><p class="cover__standfirst">We recommend a test.</p><h1>How to read this document</h1><p>Both support it [2, 4].</p>';
+  const found = issues(old, 'html');
+  for (const id of ['opening.context', 'opening.navigation', 'evidence.prose']) assert.ok(found.includes(id));
+  assert.ok(
+    issues(vendor.replace('Operations needs', 'Pick Cedar. Operations needs')).includes('opening.context'),
+  );
+  assert.ok(issues(vendor + '\n\nThe guide [1] confirms this.').includes('evidence.prose'));
+  assert.deepEqual(
+    issues(vendor + '\n\nSee the [recovery guide](https://example.org/guide) and sample `items[1]`.'),
+    [],
+  );
 });

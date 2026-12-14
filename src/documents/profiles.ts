@@ -7,7 +7,7 @@ export const profiles = {
     reader: 'Internal team evaluating suppliers',
     job: 'Compare options before committing. Disclose partnerships and apply identical criteria.',
     pages: [
-      ['Decision', 'What would change the choice', 'Next steps'],
+      ['Decision', 'Recommendation', 'What would change the choice', 'Next steps'],
       ['Comparison', 'Questions for the vendors', 'Year-one cost'],
       ['Validation', 'Acceptance checks', 'Risks', 'How to decide'],
     ],
@@ -52,7 +52,7 @@ export function plan(key: string) {
     .map(([label, ...sections], i) =>
       [
         '# ' + (i ? label : '[Title]'),
-        '[Takeaway]',
+        key === 'vendor-selection' && !i ? '[Requester, problem, stakes and decision]' : '[Takeaway]',
         ...(key === 'vendor-selection' && i === 1 ? ['[Comparison]'] : []),
         ...sections.flatMap((section) => [
           '## ' + section,
@@ -70,7 +70,9 @@ export function plan(key: string) {
     editorial: 'docs/guides/editorial-review.md',
     layout: 'decision-brief/v1',
     review: [
-      'Lead each page with a conclusion. State the decision status and material risk.',
+      'Open with the requester, problem, stakes and decision before advice. Lead later sections with takeaways.',
+      'Omit reading instructions and optional contents unless navigation needs them. Use descriptive links in prose.',
+      'Read the complete render as a newcomer. Blind reviews include every page, cover through sources.',
       'Link factual claims to evidence. Label proposals, assumptions and illustrative numbers.',
       'Missing evidence stays open. Only observed mismatches against agreed criteria count as failures.',
       'Use one criterion per row. Give every supplier cell a direct link, a numbered source or Open with a verification step.',

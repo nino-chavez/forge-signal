@@ -15,3 +15,5 @@ For organization-html, follow the returned delivery instructions, read the retur
 
 
 Apply the same evidence and writing checks to both paths. Compare each vendor on the same basis with a source or an explicit open action per cell. Describe risks with condition, impact, mitigation, role and checkpoint. Run the issuer writing check on visible prose. In standalone review use document audit <source> --profile <profile> --strict --json. Keep editorial findings separate from supplier pass or failure. Never label a document ready based on automated checks alone.
+
+For both rendering paths frame the decision before the recommendation. Identify the requester, problem and stakes in the opening. Use descriptive links in prose. Treat template copy as illustrative. Skip reading instructions and standalone contents unless navigation or issuer rules require them. Apply the complete-document review in docs/guides/editorial-review.md. Blind reviewers receive every rendered page, including the cover and references, without authorship clues or prior critique.
