@@ -1,3 +1,7 @@
+---
+name: project-organization
+description: Audit and reorganize project structures for maintainability, discoverability and single-source-of-truth. Use when setting up a new project structure, auditing or reorganizing an existing one, or deciding where a file belongs.
+---
 # Project Organization
 
 Audit and reorganize project structures following conventions for maintainability, discoverability, and single-source-of-truth principles.
