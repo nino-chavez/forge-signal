@@ -112,11 +112,12 @@ Reader rules:
     switch (contentType) {
       case 'deck':
         return `Content Type: Strategic Deck/Slides
-- Each slide should have one clear message
-- Make each title carry the slide's conclusion; use a question only when the audience must answer it
-- Bullet points as fragments (not full sentences)
+- Preserve the content brief's purpose, audience, time budget and approved copy sequence
+- Give unfamiliar readers the context for each claim. Each slide should advance one idea
+- Use a question when the talk will answer it or the audience should discuss it
+- Keep visible copy separate from speaker notes. Use plain sentences when they improve clarity
 - Show evolution only when the source actually contains a meaningful change
-- Make evidence, consequence, and the requested decision easy to find`;
+- Close with the promised takeaway, decision or exercise appropriate to this meeting`;
 
       case 'pov':
         return `Content Type: Short-Form Strategy POV (800-1200 words)

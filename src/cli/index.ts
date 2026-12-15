@@ -6,6 +6,7 @@
  */
 
 import { Command } from 'commander';
+import { registerDeck } from './deck.js';
 import { registerDocuments } from './document.js';
 import inquirer from 'inquirer';
 import dotenv from 'dotenv';
@@ -54,6 +55,7 @@ program
 // Register agentic commands (forge agent ...)
 registerAgenticCommands(program);
 registerDocuments(program);
+registerDeck(program);
 
 // Valid content types
 const VALID_TYPES = ['deck', 'pov', 'paper', 'guide', 'reference', 'tutorial', 'explanation'];
@@ -170,6 +172,9 @@ program
   .option('--no-edit', 'Skip editor review (use ghost writer + copywriter only)')
   .action(async (type: string, options) => {
     try {
+      if (type === 'deck') {
+        console.error('Draft generation only. Use forge deck --help for planning, blind review before design and review of every rendered slide.');
+      }
       if (!VALID_TYPES.includes(type)) {
         console.error(`❌ Invalid content type: ${type}. Must be one of: ${VALID_TYPES.join(', ')}`);
         process.exit(1);
