@@ -6,6 +6,12 @@ export const starter = {
   exception: 'Exception FR-1. Given [changed condition], when [action], then [different observable result].',
 };
 export const guidance = [
+  'Before drafting, use document preflight --template. For each disputed or high-impact rule, compare two implementations and vary one input. Run preflight on the private case file and reuse it with --cases during audit and check.',
+  'Open with who will adapt or approve this work. Define status terms, systems, roles and sample data before using them. Keep IDs stable across edits.',
+  'Read the current decision, ticket criteria, guide, earlier draft and reported results separately. State the exact conflict and which outcome changes. A backlog item specifies intent. It cannot prove deployment.',
+  'Separate write confirmation from user-visible results. Distinguish request identifiers from storage keys. Test normal, delegated and directly signed-in users separately at the same account.',
+  'Test the eligible case before exclusion. Separate omission, explicit denial, empty results, absent configuration and service failure. Vary scope and specificity separately. Check ties and fallback.',
+  'For imports record the default, selected mode, access prerequisites, source sample, loaded record, user outcome and untested paths. Distinguish a rehearsal request from an approved cutoff.',
   'Introduce the actor, goal, trigger, scope and system boundary. Distinguish observed behavior from proposed changes.',
   'Give each rule a stable ID, status and observable behavior. Link the governing source beside a confirmed rule. Verify its scope and currency manually.',
   'Use one paragraph per record. Replace bracketed fields. Repeat records as needed.',
@@ -20,6 +26,19 @@ type Rule = { id: string; status: string; links: string[]; tests: number; except
 
 export function auditSpecification(blocks: Passage[], add: Issue) {
   const rules = new Map<string, Rule>();
+  const scenarios = new Map<string, Map<string, string>>();
+  for (const { prose } of blocks) {
+    const at = prose.slice(0, 85);
+    if (/\b(?:backlog (?:story|ticket)|ticket|[A-Z]{2,}-\d+)\s+(?:[A-Z]+-\d+\s+)?(?:returns|enforces|prevents|blocks|implements|delivers|stores)\b/i.test(prose))
+      add('spec.implementation', at, 'Does this describe a ticket or observed behavior? Name the build evidence or attribute the requirement to the ticket.', 'review');
+    const sample = /\b(?:dry[ -]run|sample (?:run|import|data))\b/i.test(prose);
+    const unclearMode = /\bdefault\b/i.test(prose) &&
+      !/\b(?:selected|used|ran in|unknown|unreported|unspecified|not recorded|does not (?:say|identify))\b/i.test(prose);
+    if (sample && (unclearMode || /(?<!not )\b(?:proves?|guarantees?|confirms?|validates?)\b/i.test(prose)))
+      add('spec.sample', at, 'Limit the claim to the recorded inputs and mode. Identify untested dependencies and verification access.', 'review');
+    if (/\b(?:yes|no)\s*,\s*(?:yes|no)\s*,\s*(?:yes|no)\b/i.test(prose))
+      add('spec.actors', at, 'Pair each expected result with its actor, session and scope.', 'review');
+  }
   const records: { type: string; id: string; body: string }[] = [];
   let current: Rule | undefined;
   let intro = false;
@@ -68,6 +87,21 @@ export function auditSpecification(blocks: Passage[], add: Issue) {
       add('spec.exceptionReason', id, 'Verify the reason for omitting a boundary case.', 'review');
       rule.exceptions++;
       continue;
+    }
+    const parts = /\bgiven\s+(.+?)\bwhen\s+(.+?)\bthen\s+(.+)/i.exec(body);
+    if (parts) {
+      const normal = (s: string) => s.toLowerCase().trim().replace(/[.,]+$/, '');
+      const setup = JSON.stringify([normal(parts[1]), normal(parts[2])]);
+      const bySetup = scenarios.get(id) ?? new Map<string, string>();
+      const result = normal(parts[3]);
+      if (bySetup.has(setup)) {
+        const same = bySetup.get(setup) === result;
+        add(same ? 'spec.repeatedCase' : 'spec.conflictingCase', id, same ?
+          'The same setup and result repeat. Change one input to exercise the exception.' :
+          'The same setup predicts different results. State the condition or decision that separates them.', 'review');
+      }
+      bySetup.set(setup, result);
+      scenarios.set(id, bySetup);
     }
     if (type === 'test') rule.tests++;
     else rule.exceptions++;

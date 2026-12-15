@@ -1,3 +1,4 @@
+import { readCases, registerCases } from './spec-cases.js';
 import { readBrief, selectFormat } from '../documents/format.js';
 import { registerReview } from '../documents/review.js';
 import type { Command } from 'commander';
@@ -17,6 +18,7 @@ export function registerDocuments(program: Command) {
     .command('document')
     .description('Plan, check, render and review decisions and functional specifications');
   registerReview(command);
+  registerCases(command);
   command
     .command('plan <profile>')
     .description([...Object.keys(profiles), 'auto --brief <file>'].join(' | '))
@@ -52,13 +54,14 @@ export function registerDocuments(program: Command) {
     .command('audit <source>')
     .description('Review editorial content only, independent of layout or organization settings')
     .requiredOption('--profile <profile>', 'Document profile')
+    .option('--cases <file>', 'Compare functional rules with private preflight cases')
     .option('--strict', 'Block on human review prompts too')
     .option('--json', 'Return a machine-readable report')
     .action(async (source, options) => {
       const format = extname(source).toLowerCase();
       if (!['.md', '.html'].includes(format)) throw Error('Expected a .md or .html file');
       const text = await readFile(source, 'utf8');
-      const report = auditEditorial(text, format === '.md' ? 'md' : 'html', options.profile);
+      const report = auditEditorial(text, format === '.md' ? 'md' : 'html', options.profile, await readCases(options.cases));
       const blocked = report.errors > 0 || Boolean(options.strict && report.reviews);
       if (options.json) console.log(JSON.stringify({ ...report, blocked }));
       else {
@@ -79,6 +82,7 @@ export function registerDocuments(program: Command) {
           : 'Write matching HTML and PDF beside the source',
       )
       .option('--profile <profile>', 'Validate the ordered organization section IDs for this profile')
+      .option('--cases <file>', 'Compare functional rules with private preflight cases')
       .option('--strict', 'Require resolution of review prompts as well as errors')
       .option('--json', 'Return machine-readable editorial findings for check')
       .option('--kit <path>', 'Forge Brand kit with adjacent fonts directory')
@@ -111,7 +115,7 @@ export function registerDocuments(program: Command) {
         } else if (format !== '.md') {
           throw Error('Expected a Markdown file or configured organization HTML.');
         }
-        const report = auditEditorial(text, format === '.md' ? 'md' : 'html', key);
+        const report = auditEditorial(text, format === '.md' ? 'md' : 'html', key, await readCases(options.cases));
         const blocked = report.errors > 0 || (options.strict && report.reviews > 0);
         if (!options.json) {
           for (const f of report.findings)

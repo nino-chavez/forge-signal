@@ -8,6 +8,27 @@ Run `forge format select brief.json` with intent `specify`. Use `forge document 
 
 Read the original request, latest changes, applicable decisions and ticket comments. Explain who does what, under which conditions, what changes and what remains outside scope. Define unfamiliar terms where they first appear. Separate existing behavior from the requested change. A ticket comment reporting a trial does not establish acceptance.
 
+## Check competing outcomes before drafting
+
+For each disputed rule or rule that affects access, stored data or migration, name two plausible implementations. Start with an eligible user. For example, two branches each have the same title. A blocked reader sees zero entries whether search merges titles or keeps both. Remove only the block. One result versus two now distinguishes the implementations. Keep the proposed outcome conditional until the decision is recorded.
+
+Work in the private engagement directory. Create the example once, replace its contents and run these checks. Keep the file out of the deliverable and review packet.
+
+```sh
+forge document preflight --template > example.json
+# Adapt the example into cases.json before proceeding.
+forge document preflight cases.json
+forge document audit source.html --cases cases.json --strict --json
+forge document check source.html --cases cases.json --strict --json
+```
+
+- Match the visible rule ID and lowercase status. For each source record its kind, dated reference and exact claim. Use `decision` for approval, `ticket` for requested behavior, `draft` for proposed wording, `guide` for instructions, `observation` for observed behavior and `sample` with `limits` for a trial. When sources disagree, set `conflict` to true, cite both and record a `resolution` or the evidence needed to settle it. Mark unresolved choices open and record the question. Open rules may omit cases.
+- Record the competing approach in `alternative`. Give each case the same named inputs, change one value per step and predict what the reader would observe under each approach. Use comparable result labels. Separate permission grants from list membership, omission from denial and failed lookups from empty results. For precedence, hold position fixed while changing scope, then check ties and fallback.
+- Where relevant, name the actor, account and session beside each outcome. Compare direct access with delegated access. Verify the write, isolation from another account and subsequent user view separately. Distinguish the request identifier from the stored key.
+- For imports include an `import` object with `defaultMode`, `selectedMode`, `access`, `loadedRecord` and `visibleResult`. Trace a source row through storage to the user. State unknown settings explicitly and identify what still needs testing. Request a rehearsal when needed. Cite any required deadline or approver.
+
+Read `caseReview.outsideCaseFile` for uncovered rules. Legacy audits can run without a case file. Report coverage limits. The checker compares literal input values, result labels, IDs and statuses. A reviewer still needs to read the named sources, compare the draft to the examples and independently try to pass each test with a different implementation.
+
 ## Write a rule that two teams can test the same way
 
 Give each definition a stable ID such as FR-1 or C1. Use the middle dot and status at the start of a paragraph. Keep each record in a separate paragraph. Put its named durable source on the same line as a confirmed rule. Keep examples illustrative. Here is a fictional library proposal.
