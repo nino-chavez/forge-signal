@@ -1,7 +1,9 @@
 # Forge Signal
 > Voice-aware content generation CLI with multi-format export
 
-Before drafting, follow [coordinated review](docs/guides/coordinated-review.md). Run `document review route` with the actual writer and any escalation trigger. Use the other family for decision reviews and both for a bakeoff and its consolidated final.
+For presentations and deck revisions, follow [presentation planning and review](docs/guides/presentation-review.md) before choosing a layout. Use `forge deck` (or `node dist/cli/index.js deck` in a built checkout) for the content brief, per-slide copy, isolated cold and editorial reads, and two fresh reviews of the complete render.
+
+Before drafting a decision document, follow [coordinated review](docs/guides/coordinated-review.md). Run `document review route` with the actual writer and any escalation trigger. Use the other family for decision reviews and both for a bakeoff and its consolidated final.
 
 For vendor selection, solution plans, ADRs and client recommendations, use the [shared decision document workflow](docs/guides/decision-documents.md) before generic mode selection. Run `forge document plan <profile>` and use the issuer’s approved template. Apply the [editorial review](docs/guides/editorial-review.md) to the source before handoff.
 

@@ -3,7 +3,7 @@ import type { TemplateDefinition } from '../../core/registries/types.js';
 export const deckTemplate: TemplateDefinition = {
   id: 'deck',
   name: 'Strategic Deck',
-  description: 'Optional starter sections for a recommendation-led deck; omit or reorder sections to fit the reader and delivery format',
+  description: 'Optional starter sections. Follow the reviewed copy plan and omit or reorder sections to fit the audience and occasion',
   forContentTypes: ['deck', 'tech-deck'],
   structure: {
     slides: [
