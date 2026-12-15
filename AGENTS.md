@@ -16,6 +16,8 @@ For new deliverables or a change of medium, both Claude and Codex must follow [f
 
 For functional specifications, both Claude and Codex follow `docs/guides/functional-specifications.md`. Use intent `specify` and profile `functional-specification` for observable behavior. Plan, audit and check with the same profile. Verify status, source and acceptance examples for each rule.
 
+Before drafting disputed rules or changes to access, stored data or migration, run the private case preflight in the functional specification guide. Reuse the case file with `--cases` during audit and check. Review uncovered rules and verify the source and competing outcomes by hand.
+
 ## Plan and review the chosen format
 
 For presentations and deck revisions, follow [presentation planning and review](docs/guides/presentation-review.md) before choosing a layout. Use `forge deck` (or `node dist/cli/index.js deck` in a built checkout) for the content brief, per-slide copy, isolated cold and editorial reads, and two fresh reviews of the complete render.

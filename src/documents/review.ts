@@ -99,6 +99,7 @@ export function prompt(job: Job) {
     ...(job.stage ? [] : [calibration]),
     ...(job.stage ? deckTasks[job.stage] : [
       'For each document explain the request, stakes and action from its first two pages. Inspect every page in order including cover, tables and references. Then compare consequential claims with evidence.txt.',
+      'For functional specs only, distinguish current ticket criteria, proposals, observed builds and trial limits. Verify the actor, account, role, precedence, default mode, prerequisites and user outcome where material. Check whether a failure masks a duplicate or a missing assignment. Explain an alternative that passes the same test. Leave unresolved business choices open.',
       'For functional specifications, follow a rule from its source to a test. Vary one condition and predict the result. Identify any unresolved choice a tester would have to make. Check negative cases and role or data changes where relevant. Do not require procurement criteria.',
       'Check decision logic, authority, source scope, missing versus failed tests, neutrality, alternatives, readability, clipping and sparse pages. Check costs, risk owners and deadlines only where relevant to the ask. Flag unsupported material claims or unreadable pages as blockers.',
     ]),

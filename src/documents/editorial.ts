@@ -1,3 +1,4 @@
+import { checkCases } from './spec-cases.js';
 import { auditSpecification, functional } from './specification.js';
 import { firstRead } from './calibration.js';
 import { reviewDecision } from './decision-review.js';
@@ -55,7 +56,8 @@ function sourceLists(doc: Node) {
   return lists;
 }
 
-export function auditEditorial(input: string, format: 'html' | 'md', key: string) {
+export function auditEditorial(input: string, format: 'html' | 'md', key: string, cases?: unknown) {
+  if (cases !== undefined && key !== functional) throw Error('--cases requires functional-specification.');
   profile(key);
   const doc = parse(format === 'md' ? marked.parse(input, { async: false }) : input);
   const findings: Finding[] = [];
@@ -319,11 +321,16 @@ export function auditEditorial(input: string, format: 'html' | 'md', key: string
     })), add) : undefined;
   if (trace && /\[(?:Actor, goal and trigger|Included behavior and boundaries|Worked example and assumptions|Decision name|initial state|action|changed condition|observable result|different observable result)\]/.test(input))
     add('spec.placeholder', 'Document', 'Replace the specification template fields.');
+  const checked = cases === undefined ? undefined : checkCases(cases, add, trace);
   const errors = findings.filter((f) => f.severity === 'error').length;
   return {
     profile: key,
     density,
-    ...(trace ? { trace } : {}),
+    ...(trace ? { trace, caseReview: {
+      checked: checked ?? [],
+      outsideCaseFile: trace.filter(r => !checked?.includes(r.id)).map(r => r.id),
+      sourceVerification: 'manual',
+    } } : {}),
     verdict: errors ? 'revise' : findings.length ? 'review' : 'pass',
     errors,
     reviews: findings.length - errors,
