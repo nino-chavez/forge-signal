@@ -17,7 +17,7 @@ const positive = (n: number) => Number.isSafeInteger(n) && n > 0;
 export function initPlan(file: string, count: number, seconds: number, briefPath?: string) {
   const brief = briefPath ? readBrief(briefPath) : undefined;
   const selection = brief && selectFormat(brief);
-  if (selection && selection.primary !== 'deck')
+  if (selection && selection.deliverable !== 'deck')
     throw Error('Selected ' + selection.primary + '. ' + selection.reason);
   if (brief?.minutes && seconds > brief.minutes * 60)
     throw Error('Deck exceeds the available delivery time');
@@ -27,7 +27,7 @@ export function initPlan(file: string, count: number, seconds: number, briefPath
     ...empty(fields), seconds,
     ...(brief && selection ? {
       audience: brief.audience, takeaway: brief.outcome,
-      formatContext: { delivery: brief.delivery, familiarity: brief.familiarity, cautions: selection.cautions },
+      formatContext: selection,
     } : {}),
     slides: Array.from({ length: count }, () => ({
       ...empty(slideFields), seconds: Math.floor(seconds / count),

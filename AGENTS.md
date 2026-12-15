@@ -3,7 +3,7 @@
 
 ## Choose the format first
 
-For new deliverables or a change of medium, both Claude and Codex must follow [format selection](docs/guides/format-selection.md) before content planning, classification, templates or generation. Infer the intended outcome, reader and prior knowledge, delivery setting, time, visual needs and later use. Run `forge format select` (or `node dist/cli/index.js format select` in a built checkout) on the brief. Record one primary format and the reason. Respect explicit requests and preserve the existing format for scoped edits. Use the same reasoning inline for simple replies. A meeting does not imply slides.
+For new deliverables or a change of medium, both Claude and Codex must follow [format selection](docs/guides/format-selection.md) before content planning, classification, templates or generation. Infer the intended outcome, reader and prior knowledge, delivery setting, time, visual needs and later use. Run `forge format select` (or `node dist/cli/index.js format select` in a built checkout) on the brief. Record the narrative structure, one deliverable and the delivery medium separately. Explain how each fits the audience and outcome. Respect explicit requests and preserve the existing format for scoped edits. Use the same reasoning inline for simple replies. A meeting does not imply slides.
 
 ## Plan and review the chosen format
 
