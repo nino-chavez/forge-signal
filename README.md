@@ -199,3 +199,7 @@ npm run dev      # Run CLI in development mode
 ## License
 
 MIT
+
+## Functional specifications
+
+[Plan, write and audit testable requirements](docs/guides/functional-specifications.md) with Claude or Codex.

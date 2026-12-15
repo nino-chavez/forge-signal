@@ -3,6 +3,8 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { marked } from 'marked';
+import { starter, functional } from './specification.js';
 import { plan } from './profiles.js';
 
 export interface Organization {
@@ -101,6 +103,7 @@ function sectionIds(rule: Organization, key: string) {
 export function organizationPlan(key: string, rule: Organization) {
   const { reader, job, voice, audit, editorial, review } = plan(key);
   const sections = Object.hasOwn(rule.sections, key) ? rule.sections[key] :
+    key === 'functional-specification' ? ['Scope', 'Functional rules', 'Acceptance tests', 'Exceptions and decisions'] :
     key === 'vendor-comparison' ? ['Request and assessment', 'Comparison with sources'] : [];
   return {
     profile: key,
@@ -112,6 +115,7 @@ export function organizationPlan(key: string, rule: Organization) {
     review,
     organization: rule.name,
     layout: 'organization-html',
+    ...(key === functional ? { ruleTemplateHTML: marked.parse(Object.values(starter).join('\n\n'), { async: false }) } : {}),
     skill: rule.skill,
     template: rule.template,
     stylesheet: rule.stylesheet,
@@ -128,19 +132,22 @@ export function checkOrganization(source: string, path: string, rule: Organizati
   const stylesheet = rule.stylesheet.split(sep).pop()!;
   const classes = new Set<string>();
   const ids: string[] = [];
-  let linked = false;
+  let linked = false, embedded = false;
   function visit(node: DefaultTreeAdapterMap['node']) {
     if ('attrs' in node) {
       const attrs = Object.fromEntries(node.attrs.map((attr) => [attr.name, attr.value]));
       if (node.tagName === 'link' && attrs.rel === 'stylesheet' && attrs.href === stylesheet)
         linked = true;
+      if (key === 'functional-specification' && node.tagName === 'style' && !attrs.media &&
+          node.childNodes.some(c => 'value' in c && c.value === readFileSync(rule.stylesheet, 'utf8')))
+        embedded = true;
       if (attrs.id) ids.push(attrs.id);
       for (const name of (attrs.class || '').split(/\s+/)) classes.add(name);
     }
     if ('childNodes' in node) node.childNodes.forEach(visit);
   }
   visit(parse(source));
-  if (!source.includes(rule.name) || !linked || !rule.anchors.every((anchor) => classes.has(anchor)))
+  if (!source.includes(rule.name) || (!linked && !embedded) || !rule.anchors.every((anchor) => classes.has(anchor)))
     throw Error('Expected the organization name, linked stylesheet and template landmarks');
   if (key) {
     plan(key);
@@ -152,6 +159,6 @@ export function checkOrganization(source: string, path: string, rule: Organizati
       last = index;
     }
   }
-  if (digest(join(dirname(path), stylesheet)) !== digest(rule.stylesheet))
+  if (linked && digest(join(dirname(path), stylesheet)) !== digest(rule.stylesheet))
     throw Error('Stylesheet differs from the approved organization kit');
 }

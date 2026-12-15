@@ -1,8 +1,15 @@
+import { functional, guidance, starter } from './specification.js';
 import { depthPlan, firstRead } from './calibration.js';
 import { marked, type Token } from 'marked';
 
 // Each page is a reader task, with an ordered set of required section headings.
 export const profiles = {
+  [functional]: {
+    guide: 'documentation',
+    reader: 'Product, engineering and quality teams implementing observable behavior',
+    job: 'Trace each rule from evidence or an open question to a testable result.',
+    pages: [['Behavior', 'Scope', 'Functional rules'], ['Verification', 'Acceptance tests', 'Exceptions and decisions']],
+  },
   'vendor-comparison': {
     guide: 'internal-strategy',
     reader: 'Someone seeking a first assessment of suppliers',
@@ -55,6 +62,17 @@ export function profile(key: string) {
 
 export function plan(key: string) {
   const { guide, reader, job, pages } = profile(key);
+  if (key === functional) return {
+    profile: key, reader, job, voice: 'docs/voice/documentation-voice.md',
+    audit: 'docs/guides/functional-specifications.md', editorial: 'docs/guides/functional-specifications.md',
+    layout: 'functional-specification/v1', review: guidance,
+    template: [
+      '<!-- forge-document: functional-specification -->', '# [Title]', '[Actor, goal and trigger]',
+      '## Scope', '[Included behavior and boundaries]', '## Functional rules', starter.rule,
+      '---', '# Verification', '[Worked example and assumptions]', '## Acceptance tests',
+      starter.test, '## Exceptions and decisions', starter.exception,
+    ].join('\n\n') + '\n',
+  };
   const template = pages
     .map(([label, ...sections], i) =>
       [

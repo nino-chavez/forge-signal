@@ -17,6 +17,7 @@ export const firstRead = {
 };
 
 export function depthPlan(profile?: string) {
+  if (profile === 'functional-specification') return { depth: 'requirements', guidance: 'Connect each actor and rule to evidence, status, observable tests, exceptions and unresolved decisions.' };
   if (profile === 'vendor-comparison') return firstRead;
   return profile
     ? { depth: 'decision', guidance: 'Retain the evidence, trade-offs, risks and authority needed to decide. Move implementation detail to supporting material unless requested.' }

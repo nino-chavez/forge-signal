@@ -121,3 +121,11 @@ test('keep the request separate from the inferred outcome and procurement author
   assert.equal(select({intent:'select-vendor'}).profile, 'vendor-selection');
   assert.throws(() => select({originalAsk:' '}));
 });
+
+test('functional specification planning respects explicit deliverables', () => {
+  const r = select({intent:'specify'});
+  assert.equal(r.profile, 'functional-specification');
+  assert.equal(r.workflow, 'document');
+  assert.equal(r.narrative, 'requirements');
+  assert.equal(select({intent:'specify',requested:'guide'}).profile, undefined);
+});

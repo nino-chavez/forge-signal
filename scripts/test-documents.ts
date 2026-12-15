@@ -23,6 +23,17 @@ const comparison = [
 ].join('\n');
 
 function draft(key: string) {
+  if (key === 'functional-specification') return plan(key).template
+    .replace('[Title]', 'A & B')
+    .replace('[Actor, goal and trigger]', 'Members reserve a book when a copy is available.')
+    .replace('[Included behavior and boundaries]', 'Reservations cover physical copies at this branch.')
+    .replace('[Actor, condition and observable result.]', 'A member can reserve one available copy.')
+    .replace('[Decision name]', '[Library policy]')
+    .replace('[Worked example and assumptions]', 'One member requests the last copy.')
+    .replace('[initial state]', 'one copy').replaceAll('[action]', 'a member reserves it')
+    .replace('[observable result]', 'availability falls to zero')
+    .replace('[changed condition]', 'zero copies')
+    .replace('[different observable result]', 'the member sees the waiting list');
   return plan(key)
     .template.replace('[Title]', 'A & B')
     .replace('[Requester and question]', 'Operations asked how the two services compare for record recovery.')
@@ -365,4 +376,37 @@ test('comparison depth flags excessive research and long cells while preserving 
   const extra = ['A','B','C','D'].map(x => '| ' + x + ' | Open. Ask for help. | Open. Ask for help. |').join('\n');
   assert.ok(run(base.replace(comparison, comparison + '\n' + extra)).findings.some(f => f.rule === 'depth.criteria'));
   assert.ok(run(base.replace('Public price', 'word '.repeat(46))).findings.some(f => f.rule === 'density.cell'));
+});
+
+test('functional specifications keep evidence, tests and decisions attached to the correct rule', () => {
+  const profile = 'functional-specification';
+  const src = draft(profile);
+  const audit = (s: string) => auditEditorial(s, 'md', profile);
+  const has = (s: string, rule: string) => assert.ok(audit(s).findings.some(f => f.rule === 'spec.' + rule), rule);
+  has(plan(profile).template, 'placeholder');
+  has('No requirements', 'rules');
+  has(src + '\nFR-1 · Open. Which formats?', 'duplicate');
+  has(src.replace('Test FR-1', 'Test FR-2'), 'orphan');
+  has(src.replace('Test FR-1', 'Test FR-2'), 'test');
+  has(src.replace('Exception FR-1', 'Example FR-1'), 'exception');
+  has(src.replace('availability falls to zero','it works'), 'outcome');
+  has(src.replace('example.org', 'team.slack.com'), 'source');
+  has(src.replace('example.org', 'invalid host') + '\n[Unrelated](https://other.example.org)', 'source');
+  has(src.replace('Confirmed', 'Proposed'), 'conditional');
+  has(src.replace('Confirmed', 'Proposed'), 'decision');
+  assert.deepEqual(audit(src.replace('Confirmed', 'Proposed').replaceAll('Given', 'If approved, given') +
+    '\nDecision FR-1. Should members reserve the last copy? Ask the librarian before testing.').findings, []);
+  assert.deepEqual(audit(src + '\nFR-2 · Open. Can visitors reserve?\n\nDecision FR-2. Which visitor policy applies? Confirm before testing.').findings, []);
+  const legacy = audit('## C1 · Select books\n\nCollect the lists.\n\nC1. Ask whether visitors qualify.');
+  const adjacent = audit('## C2 · Select books\n\nProposed. Reserve a copy.');
+  assert.equal(adjacent.trace?.[0].status, 'proposed');
+  const prose = audit('## C1 · Choose a rule\n\nProposed. Allow reservations.\n\n## Expected results if staff approve C1\n\nResolve this separately from C1.\n\nC1 and A1. Ask the librarian.');
+  assert.equal(prose.errors, 0);
+  assert.equal(prose.verdict, 'review');
+  assert.equal(prose.trace?.[0].tests, 0);
+  assert.equal(prose.trace?.[0].references.length, 3);
+  assert.match(prose.findings.find(f => f.rule === 'spec.decision')!.message, /Ask the librarian/);
+  assert.equal(legacy.errors, 0);
+  assert.equal(legacy.trace?.length, 1);
+  assert.equal(legacy.verdict, 'review');
 });
