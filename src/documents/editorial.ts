@@ -1,3 +1,4 @@
+import { firstRead } from './calibration.js';
 import { reviewDecision } from './decision-review.js';
 import { marked } from 'marked';
 import { parse, type DefaultTreeAdapterMap } from 'parse5';
@@ -95,6 +96,20 @@ export function auditEditorial(input: string, format: 'html' | 'md', key: string
   const cells = new Set(
     elements(doc, ['td', 'th']).flatMap((cell) => [cell, ...elements(cell, ['li', 'p'])]),
   );
+  const words = (el: Node) => text(el).split(/\s+/).filter(Boolean).length;
+  const density = {
+    words: prose.reduce((sum, el) => sum + words(el), 0),
+    tables: elements(doc, ['table']).length,
+    longestCell: elements(doc, ['td']).reduce((max, el) => Math.max(max, words(el)), 0),
+  };
+  if (comparison) {
+    if (density.words > firstRead.maxWords)
+      add('depth.length', 'Document', firstRead.guidance, 'review');
+    if (density.tables > firstRead.maxTables)
+      add('depth.tables', 'Document', 'Keep one comparison table unless another serves a distinct reader question.', 'review');
+    if (density.longestCell > firstRead.maxCellWords)
+      add('density.cell', 'Table', 'Shorten long cells. Put shared explanations outside the table.', 'review');
+  }
   if (vendor && prose.length) {
     const opening = prose.find(
       (el) =>
@@ -178,6 +193,8 @@ export function auditEditorial(input: string, format: 'html' | 'md', key: string
       /^(criterion|criteria|capability|feature|measure|factor|decision factor|requirement)$/i.test(
         headers[0] || '',
       );
+    if (comparison && compare && rows.length > firstRead.maxCriteria)
+      add('depth.criteria', at, 'Prioritize up to four differences that change the answer. Explain exceptions.', 'review');
     if (risk < 0 && !compare) continue;
     if (risk < 0 && (!vendor || (headers.length === 2 && /evidence|settles|check|pass/i.test(headers[1]))))
       continue;
@@ -291,6 +308,7 @@ export function auditEditorial(input: string, format: 'html' | 'md', key: string
   const errors = findings.filter((f) => f.severity === 'error').length;
   return {
     profile: key,
+    density,
     verdict: errors ? 'revise' : findings.length ? 'review' : 'pass',
     errors,
     reviews: findings.length - errors,

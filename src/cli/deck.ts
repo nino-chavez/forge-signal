@@ -117,7 +117,7 @@ export function reviewDeck(dir: string, send = false) {
   for (const stage of planning ? planStages : ['rendered']) {
     try {
       const result = run(planning ? join(dir, stage) : dir, send);
-      reports.push({ stage, reviews: result.reports, issues: result.issues });
+      reports.push({ stage, reviews: result.reports, issues: result.issues, cleanup: result.cleanup });
     } catch (error) {
       errors.push(stage + ': ' + String(error));
     }
@@ -176,6 +176,7 @@ export function registerDeck(program: Command) {
       const result = reviewDeck(dir, send);
       console.log(json(result));
       if (result.issues) process.exitCode = 2;
+      else if (result.reports.some(r => r.cleanup?.action === 'archive')) process.exitCode = 3;
     });
   }
 }

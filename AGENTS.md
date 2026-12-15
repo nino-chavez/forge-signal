@@ -1,9 +1,14 @@
 # Forge Signal
 > Voice-aware content generation CLI with multi-format export
 
+## Advisory work and review cleanup
+
+For initial comparisons that ask for judgment, follow the Solutions advisory in `docs/guides/request-scope.md`. Explain what the requester can relay, what the end reader can do and what would change the advice.
+After every review round follow automatic Claude session cleanup in `docs/guides/coordinated-review.md`. The coordinator must register dedicated Desktop reviews, archive each completed session after validating its report and verify the exact session before recording cleanup. Preserve reports and unrelated sessions. Report pending cleanup.
+
 ## Choose the format first
 
-For every new draft or revision, both assistants follow `docs/guides/request-scope.md`. Preserve the original ask and later changes. Verify constraints, use concrete names and check the full result without the conversation. Use `vendor-comparison` for initial feedback and reserve internal `vendor-selection` for a request to choose.
+For every new draft or revision, both assistants follow `docs/guides/request-scope.md`. Plan editorial depth, inspect source and rendered density, and calibrate independent reviewers against the same evidence. Preserve the original ask and later changes. Verify constraints, use concrete names and check the full result without the conversation. Use `vendor-comparison` for initial feedback and reserve internal `vendor-selection` for a request to choose.
 
 For new deliverables or a change of medium, both Claude and Codex must follow [format selection](docs/guides/format-selection.md) before content planning, classification, templates or generation. Infer the intended outcome, reader and prior knowledge, delivery setting, time, visual needs and later use. Run `forge format select` (or `node dist/cli/index.js format select` in a built checkout) on the brief. Record the narrative structure, one deliverable and the delivery medium separately. Explain how each fits the audience and outcome. Respect explicit requests and preserve the existing format for scoped edits. Use the same reasoning inline for simple replies. A meeting does not imply slides.
 

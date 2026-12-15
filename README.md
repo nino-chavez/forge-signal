@@ -1,5 +1,7 @@
 # Forge Signal
 
+For a first opinion on suppliers, use the [Solutions advisory](docs/guides/request-scope.md#solutions-advisory). Explain what to try first, why it matters here and what would change that advice. The [review coordinator](docs/guides/coordinated-review.md#automatic-claude-session-cleanup) uses temporary CLI sessions and handles Claude Desktop cleanup after each verified report.
+
 Check [the original request and reader context](docs/guides/request-scope.md) on every draft. Start with [format selection](docs/guides/format-selection.md). Run `forge format select examples/format/show-and-tell.json` to see how the audience and purpose shape the narrative, deliverable and medium.
 
 For presentations and deck revisions, follow [presentation planning and review](docs/guides/presentation-review.md) before choosing a layout. Use `forge deck` for the content brief, per-slide copy, isolated cold and editorial reads, and two fresh reviews of the complete render.

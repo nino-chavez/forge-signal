@@ -1,3 +1,4 @@
+import { depthPlan, firstRead } from './calibration.js';
 import { marked, type Token } from 'marked';
 
 // Each page is a reader task, with an ordered set of required section headings.
@@ -76,11 +77,12 @@ export function plan(key: string) {
     editorial: 'docs/guides/editorial-review.md',
     layout: 'decision-brief/v1',
     review: [
+      depthPlan(key).guidance,
       'Before drafting, run document review route. Follow docs/guides/coordinated-review.md for escalation and blind handoff.',
       'Record the original ask, later changes, intended reader and confirmed constraints in the private brief. Check every section against that scope.',
       'Introduce the requester, question and stakes before advice. Define unfamiliar terms and replace vague labels. Use durable sources instead of chat links.',
       'Read the opening without the brief. Explain the point and action, then check against the original request. Remove invented requirements and label examples.',
-      ...(key === 'vendor-comparison' ? ['Keep this an assessment. Omit procurement steps, mandatory trials, scoring and budget assumptions.'] : []),
+      ...(key === 'vendor-comparison' ? [...firstRead.questions, 'Keep this an assessment. Omit procurement steps, mandatory trials, scoring and budget assumptions.'] : []),
       'Omit reading instructions and optional contents unless navigation needs them. Use descriptive links in prose.',
       'Read the complete render as a newcomer. Blind reviews include every page, cover through sources.',
       ...(key === 'vendor-selection'
