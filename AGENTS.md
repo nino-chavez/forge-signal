@@ -12,6 +12,10 @@ For every new draft or revision, both assistants follow `docs/guides/request-sco
 
 For new deliverables or a change of medium, both Claude and Codex must follow [format selection](docs/guides/format-selection.md) before content planning, classification, templates or generation. Infer the intended outcome, reader and prior knowledge, delivery setting, time, visual needs and later use. Run `forge format select` (or `node dist/cli/index.js format select` in a built checkout) on the brief. Record the narrative structure, one deliverable and the delivery medium separately. Explain how each fits the audience and outcome. Respect explicit requests and preserve the existing format for scoped edits. Use the same reasoning inline for simple replies. A meeting does not imply slides.
 
+## Functional specifications
+
+For functional specifications, both Claude and Codex follow `docs/guides/functional-specifications.md`. Use intent `specify` and profile `functional-specification` for observable behavior. Plan, audit and check with the same profile. Verify status, source and acceptance examples for each rule.
+
 ## Plan and review the chosen format
 
 For presentations and deck revisions, follow [presentation planning and review](docs/guides/presentation-review.md) before choosing a layout. Use `forge deck` (or `node dist/cli/index.js deck` in a built checkout) for the content brief, per-slide copy, isolated cold and editorial reads, and two fresh reviews of the complete render.

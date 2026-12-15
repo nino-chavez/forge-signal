@@ -99,6 +99,7 @@ export function prompt(job: Job) {
     ...(job.stage ? [] : [calibration]),
     ...(job.stage ? deckTasks[job.stage] : [
       'For each document explain the request, stakes and action from its first two pages. Inspect every page in order including cover, tables and references. Then compare consequential claims with evidence.txt.',
+      'For functional specifications, follow a rule from its source to a test. Vary one condition and predict the result. Identify any unresolved choice a tester would have to make. Check negative cases and role or data changes where relevant. Do not require procurement criteria.',
       'Check decision logic, authority, source scope, missing versus failed tests, neutrality, alternatives, readability, clipping and sparse pages. Check costs, risk owners and deadlines only where relevant to the ask. Flag unsupported material claims or unreadable pages as blockers.',
     ]),
     'Score each dimension 1 unusable, 2 substantial rework, 3 meaningful edits, 4 polish, 5 usable. Give concrete observations per filename. Separate blockers from suggestions. Use empty arrays when appropriate.',

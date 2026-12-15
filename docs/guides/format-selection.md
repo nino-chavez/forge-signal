@@ -55,7 +55,8 @@ Read `narrative` for the sequence, `deliverable` for the artifact and `medium` f
 | A recorded explanation | A script. Check narration, captions and replay. |
 | A spoken example | Speaker notes. Rehearse the time and closing question. |
 | Watch a behavior, discuss a question or practice | Demo, discussion guide or workshop. Include a fallback for a live demo, or expected participant output for an exercise. |
-| Perform, look up or implement | Guide, reference or specification. Test the procedure or trace the acceptance criteria to their sources. |
+| Guide or reference | Test the steps or verify lookup accuracy. |
+| Specification | Follow [functional specifications](functional-specifications.md) for product behavior. Use technical documentation for API or protocol details. |
 | Choose or record a decision | Use [decision profiles](decision-documents.md) and [coordinated review](coordinated-review.md). Run `forge document plan auto --brief brief.json` with the issuer's organization settings. |
 | Inspect shared visuals or an explicit slide request | Use [presentation review](presentation-review.md). Start with `forge deck init plan.json --brief brief.json --slides 5 --seconds 300` using the actual duration and slide count. |
 

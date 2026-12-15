@@ -1,3 +1,4 @@
+import { auditSpecification, functional } from './specification.js';
 import { firstRead } from './calibration.js';
 import { reviewDecision } from './decision-review.js';
 import { marked } from 'marked';
@@ -305,10 +306,24 @@ export function auditEditorial(input: string, format: 'html' | 'md', key: string
     add('comparison.missing', 'document', 'Add a Criterion table with supplier columns.');
   if ((key === 'vendor-selection' || key === 'solution-plan') && !risks)
     add('risk.missing', 'document', 'Add the risk register.');
+  const trace = key === functional ? auditSpecification(
+    elements(doc, ['h1','h2','h3','h4','p','li']).map(el => ({
+      kind: tag(el), prose: text(el, true),
+      links: elements(el, ['a']).flatMap(a => {
+        const href = attr(a, 'href')?.trim();
+        if (!href || !text(a) || /^(?:https?:|here$|click here$|this link$)/i.test(text(a)) || !/^https?:\/\//i.test(href)) return [];
+        try {
+          return /(^|\.)slack\.com$/i.test(new URL(href).hostname) ? [] : [href];
+        } catch { return []; }
+      }),
+    })), add) : undefined;
+  if (trace && /\[(?:Actor, goal and trigger|Included behavior and boundaries|Worked example and assumptions|Decision name|initial state|action|changed condition|observable result|different observable result)\]/.test(input))
+    add('spec.placeholder', 'Document', 'Replace the specification template fields.');
   const errors = findings.filter((f) => f.severity === 'error').length;
   return {
     profile: key,
     density,
+    ...(trace ? { trace } : {}),
     verdict: errors ? 'revise' : findings.length ? 'review' : 'pass',
     errors,
     reviews: findings.length - errors,

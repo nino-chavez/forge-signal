@@ -15,12 +15,12 @@ import {
 export function registerDocuments(program: Command) {
   const command = program
     .command('document')
-    .description('Plan, check, render and review decision documents');
+    .description('Plan, check, render and review decisions and functional specifications');
   registerReview(command);
   command
     .command('plan <profile>')
     .description([...Object.keys(profiles), 'auto --brief <file>'].join(' | '))
-    .option('--brief <file>', 'Verify format and select the decision profile')
+    .option('--brief <file>', 'Verify format and select the document profile')
     .option('--template', 'Print the Markdown skeleton only')
     .option('--organization <name>', 'Use a configured organization template')
     .option('--context <path>', 'Project or destination directory', process.cwd())
@@ -51,7 +51,7 @@ export function registerDocuments(program: Command) {
   command
     .command('audit <source>')
     .description('Review editorial content only, independent of layout or organization settings')
-    .requiredOption('--profile <profile>', 'Decision profile')
+    .requiredOption('--profile <profile>', 'Document profile')
     .option('--strict', 'Block on human review prompts too')
     .option('--json', 'Return a machine-readable report')
     .action(async (source, options) => {

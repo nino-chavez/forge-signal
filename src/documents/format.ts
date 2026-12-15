@@ -165,7 +165,7 @@ export function selectFormat(input: unknown) {
   const primary = b.requested === 'walkthrough' ? 'brief' : b.requested ?? suggested;
   const narrative = b.narrative ?? (b.requested === 'walkthrough' ? 'walkthrough' : byIntent[b.intent]);
   const medium = inferMedium(b, primary);
-  const profile = decisionProfile(b);
+  const profile = primary === 'specification' ? 'functional-specification' : decisionProfile(b);
   const cautions: string[] = [];
   if (b.requested && primary !== suggested)
     cautions.push('Honor the requested format. ' + why);
@@ -175,8 +175,8 @@ export function selectFormat(input: unknown) {
   if (b.minutes && b.minutes <= 5) cautions.push('Protect time for one worked example and a response. Move optional detail to notes.');
   if (b.minutes) cautions.push('Fit the material and any discussion into ' + b.minutes + ' minutes.');
   if (profile === 'vendor-comparison') cautions.push('Keep the comparison within the original request. Omit invented buying rules.');
-  else if (profile && primary !== 'decision') cautions.push('Preserve decision evidence, risks and authority in the chosen format.');
-  const workflow = primary === 'deck' ? 'deck' : primary === 'decision' || primary === 'comparison' ? 'document' : 'editorial';
+  else if (profile && profile !== 'functional-specification' && primary !== 'decision') cautions.push('Preserve decision evidence, risks and authority in the chosen format.');
+  const workflow = primary === 'deck' ? 'deck' : primary === 'specification' || primary === 'decision' || primary === 'comparison' ? 'document' : 'editorial';
   return {
     editorial: depthPlan(profile),
     narrative, deliverable: primary, medium,
@@ -194,6 +194,7 @@ export function selectFormat(input: unknown) {
       recorded: 'Check timing, captions and replay without a presenter.',
     }[medium],
     review: workflow === 'deck' ? 'Use the deck planning and rendered review workflow.'
+      : primary === 'specification' ? 'Use document plan functional-specification. Audit traceability and verify the examples against the evidence.'
       : workflow === 'document' ? 'Use the decision profile and coordinated review before drafting.'
         : 'Check the sources. Ask a reader to reconstruct the point and next action. Test the actual delivery medium.',
   };
