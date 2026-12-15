@@ -25,6 +25,7 @@ const comparison = [
 function draft(key: string) {
   return plan(key)
     .template.replace('[Title]', 'A & B')
+    .replace('[Requester and question]', 'Operations asked how the two services compare for record recovery.')
     .replace(
       '[Requester, problem, stakes and decision]',
       'Operations needs a supplier to recover missing records before the next audit.',
@@ -328,4 +329,29 @@ test('absence of supplied results cannot establish a universal negative', () => 
       'evidence.scope',
     ),
   );
+});
+
+test('initial comparisons retain evidence and neutrality without implying procurement', () => {
+  const base = draft('vendor-comparison');
+  const run = (s: string) =>
+    auditEditorial(s, 'md', 'vendor-comparison').findings.map(f => f.rule);
+  assert.deepEqual(run(base), []);
+  assert.ok(run(base.replace(comparison, '')).includes('comparison.missing'));
+  assert.ok(run(base.replace('Open. Request a quote.', 'Not supported')).includes('evidence.cell'));
+  assert.ok(run(base + '\n\nOur partnership can break a tie.').includes('decision.conflict'));
+  assert.ok(run(base + '\n\nWe have no experience.').includes('evidence.attribution'));
+  const drift = run(base + '\n\nAn offer qualifies if it passes every required check and fits the first-year budget.');
+  for (const cue of ['scope.purchase', 'scope.commitment', 'writing.specificity'])
+    assert.ok(drift.includes(cue), cue);
+  assert.deepEqual(run(base + '\n\nWho sets the budget? For example, a pilot could measure sales.'), []);
+});
+
+test('flag context dependencies in links, captions and tables without scanning protected code', () => {
+  const run = (s: string) => auditEditorial(s, 'html', 'adr').findings.map(f => f.rule);
+  assert.ok(run('<p><a href="https://team.slack.com/archives/C123/p123">Request</a></p>').includes('source.chat'));
+  assert.ok(run('<p>https://slack.com/app_redirect?channel=C123</p>').includes('source.chat'));
+  assert.ok(run('<p><a href="/docs">here</a></p>').includes('source.label'));
+  assert.ok(run('<figure><figcaption>As discussed, use it.</figcaption></figure>').includes('reader.context'));
+  assert.ok(run('<table><tr><td>The approved budget is $100.</td></tr></table>').includes('scope.commitment'));
+  assert.deepEqual(run('<p><code>As discussed</code> <a href="https://example.org">Recovery guide</a></p>'), []);
 });

@@ -1,5 +1,7 @@
 # Choose the format before drafting
 
+Apply the [request and reader checks](request-scope.md). Keep the original question and later changes in the evidence for editorial review. Withhold them during a cold read.
+
 Use this step in Claude and Codex before content planning, mode classification, style, templates or export. Choose one primary deliverable. A PDF, web page or editable file describes how the reader receives it. A meeting, transcript or prior deck describes the setting or source. Neither decides what to write.
 
 ## Establish the job
@@ -31,7 +33,7 @@ The assistant interprets the assignment. The selector applies deterministic rule
 
 | Field | How to set it |
 | --- | --- |
-| intent | Use the audience's job. Explaining how a past decision was made is explain. Asking the reader to choose now is decide, compare-vendors or record-architecture. |
+| intent | Use the audience's job. Explaining how a past decision was made is explain. Use compare-vendors for an assessment and select-vendor for a supplier choice. |
 | outcome, audience | Write the specific action or takeaway and identify who needs it. Carry these into the brief. |
 | role, familiarity | Use team, sponsor, implementer or general. Choose new, mixed or familiar based on knowledge of this topic. |
 | delivery | live means the presenter is present. async means independent reading. both requires an understandable stand-alone version. |

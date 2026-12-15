@@ -14,5 +14,5 @@ export function registerFormat(program: Command) {
   cmd.command('select <file>').description('Read a JSON file or - for stdin. No drafting or provider calls.')
     .action(file => console.log(JSON.stringify(selectFormat(readBrief(file)), null, 2)))
     .addHelpText('after', '\n' + JSON.stringify(choices, null, 2) +
-      '\nOptional fields: narrative, medium, requested, minutes, practice, noSlides, assumptions.');
+      '\nOptional fields: originalAsk, narrative, medium, requested, minutes, practice, noSlides, assumptions.');
 }

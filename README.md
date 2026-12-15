@@ -1,6 +1,6 @@
 # Forge Signal
 
-Start with [format selection](docs/guides/format-selection.md). Run `forge format select examples/format/show-and-tell.json` to see how the audience and purpose shape the narrative, deliverable and medium.
+Check [the original request and reader context](docs/guides/request-scope.md) on every draft. Start with [format selection](docs/guides/format-selection.md). Run `forge format select examples/format/show-and-tell.json` to see how the audience and purpose shape the narrative, deliverable and medium.
 
 For presentations and deck revisions, follow [presentation planning and review](docs/guides/presentation-review.md) before choosing a layout. Use `forge deck` for the content brief, per-slide copy, isolated cold and editorial reads, and two fresh reviews of the complete render.
 

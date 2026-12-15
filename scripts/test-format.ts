@@ -33,9 +33,9 @@ test('same talk changes format with delivery, visual need and assumed knowledge'
 test('intent separates a decision from a talk about a decision', () => {
   assert.equal(select({ outcome: 'Explain how the architecture and vendor decision were reviewed' }).primary, 'speaker-notes');
   for (const [intent, profile] of Object.entries({
-    'compare-vendors':'vendor-selection', 'decide':'solution-plan', 'record-architecture':'adr',
+    'compare-vendors':'vendor-comparison', 'select-vendor':'vendor-selection', 'decide':'solution-plan', 'record-architecture':'adr',
   })) assert.equal(select({ intent }).profile, profile);
-  assert.equal(select({ intent: 'compare-vendors', role: 'sponsor' }).profile, 'client-recommendation');
+  assert.equal(select({ intent: 'select-vendor', role: 'sponsor' }).profile, 'client-recommendation');
   const slides = select({ intent: 'decide', role: 'sponsor', requested: 'deck', noSlides: false });
   assert.equal(slides.workflow, 'deck');
   assert.equal(slides.profile, 'client-recommendation');
@@ -75,7 +75,7 @@ test('handoff honors duration, reader and selected workflow', t => {
   assert.equal(JSON.parse(printed.mock.calls.at(-1)!.arguments[0]).primary, 'speaker-notes');
   assert.throws(() => initPlan(plan, 5, 300, brief), /speaker-notes/);
   assert.throws(() => call('document','plan','auto','--brief',brief), /speaker-notes/);
-  put({intent:'compare-vendors'});
+  put({intent:'select-vendor'});
   assert.throws(() => call('document','plan','adr','--brief',brief), /vendor-selection/);
   put({requested:'deck', noSlides:false});
   assert.throws(() => initPlan(plan, 5, 360, brief), /time/);
@@ -107,4 +107,15 @@ test('narrative, deliverable and medium can change independently', () => {
   check({intent:'decide', requested:'deck', delivery:'async', noSlides:false}, 'decision','deck','written');
   for (const input of [{medium:'deck'}, {narrative:'spoken'}, {delivery:'async',medium:'projected'}])
     assert.throws(() => select(input));
+});
+
+test('keep the request separate from the inferred outcome and procurement authority', () => {
+  const originalAsk = 'What do we know about these two services?';
+  const r = select({intent:'compare-vendors', originalAsk, delivery:'async'});
+  assert.equal(r.originalAsk, originalAsk);
+  assert.equal(r.profile, 'vendor-comparison');
+  assert.equal(r.workflow, 'document');
+  assert.equal(r.deliverable, 'comparison');
+  assert.equal(select({intent:'select-vendor'}).profile, 'vendor-selection');
+  assert.throws(() => select({originalAsk:' '}));
 });

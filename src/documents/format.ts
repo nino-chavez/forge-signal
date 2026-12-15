@@ -3,13 +3,14 @@ import type { profiles } from './profiles.js';
 
 // Choose the communication format before the generator, file extension or issuer template.
 const intents = ['answer', 'update', 'explain', 'demonstrate', 'discuss', 'teach',
-  'execute', 'lookup', 'decide', 'compare-vendors', 'record-architecture', 'specify'] as const;
+  'execute', 'lookup', 'decide', 'compare-vendors', 'select-vendor', 'record-architecture', 'specify'] as const;
 const deliveries = ['live', 'async', 'both'] as const;
 const familiarity = ['new', 'mixed', 'familiar'] as const;
 const roles = ['team', 'sponsor', 'implementer', 'general'] as const;
 const visuals = ['none', 'project', 'live-demo'] as const;
 const media = ['spoken', 'written', 'projected', 'interactive', 'recorded'] as const;
 const narratives = {
+  comparison: 'Introduce the request, explain the relevant differences and distinguish facts from suggestions.',
   answer: 'Give the answer, evidence and limits.',
   update: 'Connect the change to its impact and next action.',
   walkthrough: 'Set the scene. Connect the problem, worked example, evidence, change and practical takeaway.',
@@ -22,6 +23,7 @@ const narratives = {
   decision: 'Introduce the situation and decision, weigh options and evidence, then give the recommendation and risks.',
 } as const;
 const formats = {
+  comparison: 'Answer the original question with comparable evidence and a useful next question.',
   reply: 'Answer the question directly. Include the supporting fact and any uncertainty.',
   update: 'Lead with what changed, why it matters and what the recipient needs to do.',
   brief: 'Write a self-contained account with enough evidence to follow the reasoning independently.',
@@ -41,6 +43,7 @@ type Format = keyof typeof formats;
 type Profile = keyof typeof profiles;
 type Brief = {
   intent: typeof intents[number];
+  originalAsk?: string;
   outcome: string;
   audience: string;
   familiarity: typeof familiarity[number];
@@ -69,7 +72,7 @@ export function readBrief(file: string): Brief {
 function validateBrief(input: unknown): Brief {
   if (!input || typeof input !== 'object' || Array.isArray(input)) throw Error('Supply a format brief object');
   const b = input as Record<string, unknown>;
-  const allowed = [...Object.keys(choices), 'outcome', 'audience', 'minutes', 'practice', 'noSlides', 'assumptions'];
+  const allowed = [...Object.keys(choices), 'originalAsk', 'outcome', 'audience', 'minutes', 'practice', 'noSlides', 'assumptions'];
   for (const k of Object.keys(b)) if (!allowed.includes(k)) throw Error('Unknown format field: ' + k);
   for (const [k, values] of Object.entries(choices)) {
     if (['requested', 'medium', 'narrative'].includes(k) && b[k] === undefined) continue;
@@ -78,6 +81,8 @@ function validateBrief(input: unknown): Brief {
   for (const k of ['outcome', 'audience']) {
     if (typeof b[k] !== 'string' || !b[k].trim()) throw Error('Describe the ' + k);
   }
+  if (b.originalAsk !== undefined && (typeof b.originalAsk !== 'string' || !b.originalAsk.trim()))
+    throw Error('Describe the original request in plain language');
   if (b.minutes !== undefined && (typeof b.minutes !== 'number' || !Number.isFinite(b.minutes) || b.minutes <= 0))
     throw Error('minutes must be positive');
   for (const k of ['noSlides', 'practice']) {
@@ -93,15 +98,16 @@ function validateBrief(input: unknown): Brief {
 
 function decisionProfile(b: Brief): Profile | undefined {
   if (b.intent === 'record-architecture') return 'adr';
-  if (b.intent !== 'compare-vendors' && b.intent !== 'decide' && b.requested !== 'decision') return;
+  if (b.intent === 'compare-vendors' || b.requested === 'comparison') return 'vendor-comparison';
+  if (b.intent !== 'select-vendor' && b.intent !== 'decide' && b.requested !== 'decision') return;
   if (b.role === 'sponsor') return 'client-recommendation';
-  return b.intent === 'compare-vendors' ? 'vendor-selection' : 'solution-plan';
+  return b.intent === 'select-vendor' ? 'vendor-selection' : 'solution-plan';
 }
 
 const byIntent = {
   answer: 'answer', update: 'update', explain: 'walkthrough', demonstrate: 'demonstration',
   discuss: 'discussion', teach: 'practice', execute: 'procedure', lookup: 'lookup',
-  decide: 'decision', 'compare-vendors': 'decision', 'record-architecture': 'decision', specify: 'requirements',
+  decide: 'decision', 'compare-vendors': 'comparison', 'select-vendor': 'decision', 'record-architecture': 'decision', specify: 'requirements',
 } as const;
 
 function fit(b: Brief): [Format, string] {
@@ -109,9 +115,11 @@ function fit(b: Brief): [Format, string] {
   const project = b.medium === 'projected' || (!b.medium && b.visuals === 'project');
   switch (b.intent) {
     case 'decide':
-    case 'compare-vendors':
+    case 'select-vendor':
     case 'record-architecture':
       return ['decision', 'The reader needs a durable record of the choice, evidence and authority.'];
+    case 'compare-vendors':
+      return ['comparison', 'The reader wants an assessment of differences. No purchase decision is implied.'];
     case 'specify': return ['specification', 'Implementers need requirements they can trace and test.'];
     case 'execute': return ['guide', 'The reader needs to perform and verify the work.'];
     case 'lookup': return ['reference', 'People need to find individual facts again.'];
@@ -165,14 +173,15 @@ export function selectFormat(input: unknown) {
   if (b.familiarity !== 'familiar') cautions.push('Introduce unfamiliar terms and explain what prompted the work.');
   if (b.minutes && b.minutes <= 5) cautions.push('Protect time for one worked example and a response. Move optional detail to notes.');
   if (b.minutes) cautions.push('Fit the material and any discussion into ' + b.minutes + ' minutes.');
-  if (profile && primary !== 'decision') cautions.push('Preserve decision evidence, risks and authority in the chosen format.');
-  const workflow = primary === 'deck' ? 'deck' : primary === 'decision' ? 'document' : 'editorial';
+  if (profile === 'vendor-comparison') cautions.push('Keep the comparison within the original request. Omit invented buying rules.');
+  else if (profile && primary !== 'decision') cautions.push('Preserve decision evidence, risks and authority in the chosen format.');
+  const workflow = primary === 'deck' ? 'deck' : primary === 'decision' || primary === 'comparison' ? 'document' : 'editorial';
   return {
     narrative, deliverable: primary, medium,
     primary, workflow, profile, explicit: Boolean(b.requested),
     intent: b.intent, role: b.role, familiarity: b.familiarity, detail: b.detail, visuals: b.visuals,
     reason: b.requested ? 'The user specified this format.' : why,
-    audience: b.audience, outcome: b.outcome, delivery: b.delivery,
+    originalAsk: b.originalAsk, audience: b.audience, outcome: b.outcome, delivery: b.delivery,
     assumptions: b.assumptions, cautions,
     plan: narratives[narrative] + ' ' + formats[primary],
     deliveryCheck: {

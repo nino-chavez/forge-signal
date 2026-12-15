@@ -93,9 +93,15 @@ function digest(path: string) {
   return createHash('sha256').update(readFileSync(path)).digest('hex');
 }
 
+// Existing issuer kits may predate the comparison profile. Never inherit purchase sections.
+function sectionIds(rule: Organization, key: string) {
+  return rule.sectionIds?.[key] ?? (key === 'vendor-comparison' ? ['context', 'what-we-know'] : []);
+}
+
 export function organizationPlan(key: string, rule: Organization) {
   const { reader, job, voice, audit, editorial, review } = plan(key);
-  const sections = Object.hasOwn(rule.sections, key) ? rule.sections[key] : [];
+  const sections = Object.hasOwn(rule.sections, key) ? rule.sections[key] :
+    key === 'vendor-comparison' ? ['Request and assessment', 'Comparison with sources'] : [];
   return {
     profile: key,
     reader,
@@ -111,7 +117,7 @@ export function organizationPlan(key: string, rule: Organization) {
     stylesheet: rule.stylesheet,
     stylesheetSHA256: digest(rule.stylesheet),
     sections,
-    sectionIds: rule.sectionIds?.[key] ?? [],
+    sectionIds: sectionIds(rule, key),
     delivery: rule.delivery,
     instructions:
       'Use the organization template and its print workflow. Run document check on the HTML. Verify the PDF visually.',
@@ -139,7 +145,7 @@ export function checkOrganization(source: string, path: string, rule: Organizati
   if (key) {
     plan(key);
     let last = -1;
-    for (const id of rule.sectionIds?.[key] ?? []) {
+    for (const id of sectionIds(rule, key)) {
       const index = ids.indexOf(id);
       if (index <= last || index !== ids.lastIndexOf(id))
         throw Error('Missing, duplicate or misplaced section: ' + id);
