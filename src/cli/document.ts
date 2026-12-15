@@ -1,3 +1,4 @@
+import { readBrief, selectFormat } from '../documents/format.js';
 import { registerReview } from '../documents/review.js';
 import type { Command } from 'commander';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
@@ -18,11 +19,21 @@ export function registerDocuments(program: Command) {
   registerReview(command);
   command
     .command('plan <profile>')
-    .description(Object.keys(profiles).join(' | '))
+    .description([...Object.keys(profiles), 'auto --brief <file>'].join(' | '))
+    .option('--brief <file>', 'Verify format and select the decision profile')
     .option('--template', 'Print the Markdown skeleton only')
     .option('--organization <name>', 'Use a configured organization template')
     .option('--context <path>', 'Project or destination directory', process.cwd())
     .action((key, options) => {
+      if (key === 'auto' && !options.brief) throw Error('Supply --brief for automatic routing');
+      if (options.brief) {
+        const selection = selectFormat(readBrief(options.brief));
+        if (selection.workflow !== 'document' || !selection.profile)
+          throw Error('Selected ' + selection.primary + '. ' + selection.reason);
+        if (key !== 'auto' && key !== selection.profile)
+          throw Error('The brief selects ' + selection.profile + '. Check the intended reader and decision.');
+        key = selection.profile;
+      }
       const rules = organizations();
       const rule = organization(rules, [options.context], '', options.organization);
       if (rule) {

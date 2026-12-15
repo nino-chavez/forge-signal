@@ -1,6 +1,12 @@
 # Forge Signal
 > Voice-aware content generation CLI with multi-format export
 
+## Choose the format first
+
+For new deliverables or a change of medium, both Claude and Codex must follow [format selection](docs/guides/format-selection.md) before content planning, classification, templates or generation. Infer the intended outcome, reader and prior knowledge, delivery setting, time, visual needs and later use. Run `forge format select` (or `node dist/cli/index.js format select` in a built checkout) on the brief. Record one primary format and the reason. Respect explicit requests and preserve the existing format for scoped edits. Use the same reasoning inline for simple replies. A meeting does not imply slides.
+
+## Plan and review the chosen format
+
 For presentations and deck revisions, follow [presentation planning and review](docs/guides/presentation-review.md) before choosing a layout. Use `forge deck` (or `node dist/cli/index.js deck` in a built checkout) for the content brief, per-slide copy, isolated cold and editorial reads, and two fresh reviews of the complete render.
 
 Before drafting a decision document, follow [coordinated review](docs/guides/coordinated-review.md). Run `document review route` with the actual writer and any escalation trigger. Use the other family for decision reviews and both for a bakeoff and its consolidated final.

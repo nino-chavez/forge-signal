@@ -2,6 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import type { Command } from 'commander';
+import { readBrief, selectFormat } from '../documents/format.js';
 import { load, prompt, render, run, type Job } from '../documents/review.js';
 
 const read = (p: string) => readFileSync(p, 'utf8');
@@ -13,11 +14,21 @@ const slideFields = ['purpose', 'headline', 'copy', 'transition', 'notes', 'sour
 const empty = (keys: string[]) => Object.fromEntries(keys.map(k => [k, '']));
 const positive = (n: number) => Number.isSafeInteger(n) && n > 0;
 
-export function initPlan(file: string, count: number, seconds: number) {
+export function initPlan(file: string, count: number, seconds: number, briefPath?: string) {
+  const brief = briefPath ? readBrief(briefPath) : undefined;
+  const selection = brief && selectFormat(brief);
+  if (selection && selection.primary !== 'deck')
+    throw Error('Selected ' + selection.primary + '. ' + selection.reason);
+  if (brief?.minutes && seconds > brief.minutes * 60)
+    throw Error('Deck exceeds the available delivery time');
   if (!positive(count) || !positive(seconds) || count > seconds)
     throw Error('Supply positive whole slides and seconds, at least one second per slide');
   save(file, json({
     ...empty(fields), seconds,
+    ...(brief && selection ? {
+      audience: brief.audience, takeaway: brief.outcome,
+      formatContext: { delivery: brief.delivery, familiarity: brief.familiarity, cautions: selection.cautions },
+    } : {}),
     slides: Array.from({ length: count }, () => ({
       ...empty(slideFields), seconds: Math.floor(seconds / count),
     })),
@@ -143,7 +154,8 @@ export function prepareRender(dir: string, previous: string, pdf: string) {
 export function registerDeck(program: Command) {
   const cmd = program.command('deck').description('Plan copy and review the complete rendered presentation');
   cmd.command('init <plan>').description('Create a blank content brief and timed per-slide copy plan').requiredOption('--slides <n>').requiredOption('--seconds <n>')
-    .action((file, o) => initPlan(file, Number(o.slides), Number(o.seconds)));
+    .option('--brief <file>', 'Check format and carry the audience and outcome into the plan')
+    .action((file, o) => initPlan(file, Number(o.slides), Number(o.seconds), o.brief));
   cmd.command('validate <plan>').description('Check required fields and the time budget locally').action(file => {
     const { copy, ...timing } = checkPlan(file);
     console.log(json({ slides: copy.length, ...timing }));

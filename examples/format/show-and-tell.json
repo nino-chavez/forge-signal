@@ -1,0 +1,12 @@
+{
+  "intent": "explain",
+  "outcome": "Try one review instruction on a draft and check the result against the source.",
+  "audience": "Colleagues, including first-time users",
+  "role": "team",
+  "familiarity": "mixed",
+  "delivery": "live",
+  "minutes": 5,
+  "noSlides": true,
+  "visuals": "none",
+  "detail": "context"
+}

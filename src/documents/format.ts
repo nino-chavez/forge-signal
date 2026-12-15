@@ -1,0 +1,143 @@
+import { readFileSync } from 'node:fs';
+import type { profiles } from './profiles.js';
+
+// Choose the communication format before the generator, file extension or issuer template.
+const intents = ['answer', 'update', 'explain', 'demonstrate', 'discuss', 'teach',
+  'execute', 'lookup', 'decide', 'compare-vendors', 'record-architecture', 'specify'] as const;
+const deliveries = ['live', 'async', 'both'] as const;
+const familiarity = ['new', 'mixed', 'familiar'] as const;
+const roles = ['team', 'sponsor', 'implementer', 'general'] as const;
+const visuals = ['none', 'project', 'live-demo'] as const;
+const formats = {
+  reply: 'Answer the question directly. Include the supporting fact and any uncertainty.',
+  update: 'Lead with what changed, why it matters and what the recipient needs to do.',
+  walkthrough: 'Set the scene. Connect the problem, worked example, evidence, change and practical takeaway.',
+  'speaker-notes': 'Write a short spoken opening, timed cues, a concrete example and a closing question.',
+  demo: 'Prepare a run of show with a starting state, actions, observable result and fallback if the demo fails.',
+  discussion: 'Frame the open question, provide context and capture who will follow up.',
+  workshop: 'Give participants a task, worked example, practice time and a way to check the result.',
+  guide: 'State prerequisites, ordered steps, expected results and what to do when a step fails.',
+  reference: 'Organize by lookup question. Define terms and show source, owner and currency.',
+  specification: 'Connect requirements to source decisions, acceptance criteria, exceptions and open issues.',
+  decision: 'Name the decision and authority. Compare options against evidence, trade-offs and open risks.',
+  deck: 'Plan the point and exact copy of each slide. Run cold and editorial reads before design and review every rendered page.',
+} as const;
+
+type Format = keyof typeof formats;
+type Profile = keyof typeof profiles;
+type Brief = {
+  intent: typeof intents[number];
+  outcome: string;
+  audience: string;
+  familiarity: typeof familiarity[number];
+  role: typeof roles[number];
+  delivery: typeof deliveries[number];
+  visuals: typeof visuals[number];
+  detail: 'brief' | 'context';
+  minutes?: number;
+  practice?: boolean;
+  noSlides?: boolean;
+  requested?: Format;
+  assumptions?: string;
+};
+
+export const choices = {
+  intent: intents, familiarity, role: roles, delivery: deliveries, visuals,
+  detail: ['brief', 'context'], requested: Object.keys(formats),
+};
+
+export function readBrief(file: string): Brief {
+  return validateBrief(JSON.parse(readFileSync(file === '-' ? 0 : file, 'utf8')));
+}
+
+function validateBrief(input: unknown): Brief {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) throw Error('Supply a format brief object');
+  const b = input as Record<string, unknown>;
+  const allowed = [...Object.keys(choices), 'outcome', 'audience', 'minutes', 'practice', 'noSlides', 'assumptions'];
+  for (const k of Object.keys(b)) if (!allowed.includes(k)) throw Error('Unknown format field: ' + k);
+  for (const [k, values] of Object.entries(choices)) {
+    if (k === 'requested' && b[k] === undefined) continue;
+    if (!(values as readonly unknown[]).includes(b[k])) throw Error(k + ' must be one of ' + values.join(', '));
+  }
+  for (const k of ['outcome', 'audience']) {
+    if (typeof b[k] !== 'string' || !b[k].trim()) throw Error('Describe the ' + k);
+  }
+  if (b.minutes !== undefined && (typeof b.minutes !== 'number' || !Number.isFinite(b.minutes) || b.minutes <= 0))
+    throw Error('minutes must be positive');
+  for (const k of ['noSlides', 'practice']) {
+    if (b[k] !== undefined && typeof b[k] !== 'boolean') throw Error(k + ' must be a boolean');
+  }
+  if (b.assumptions !== undefined && typeof b.assumptions !== 'string') throw Error('Describe assumptions in text');
+  if (b.noSlides && b.requested === 'deck') throw Error('Resolve the conflicting deck request and noSlides instruction');
+  return input as Brief;
+}
+
+function decisionProfile(b: Brief): Profile | undefined {
+  if (b.intent === 'record-architecture') return 'adr';
+  if (b.intent !== 'compare-vendors' && b.intent !== 'decide' && b.requested !== 'decision') return;
+  if (b.role === 'sponsor') return 'client-recommendation';
+  return b.intent === 'compare-vendors' ? 'vendor-selection' : 'solution-plan';
+}
+
+function fit(b: Brief): [Format, string] {
+  const live = b.delivery === 'live';
+  const context = b.detail === 'context' || b.familiarity !== 'familiar';
+  switch (b.intent) {
+    case 'decide':
+    case 'compare-vendors':
+    case 'record-architecture':
+      return ['decision', 'The reader needs a durable record of the choice, evidence and authority.'];
+    case 'specify': return ['specification', 'Implementers need requirements they can trace and test.'];
+    case 'execute': return ['guide', 'The reader needs to perform and verify the work.'];
+    case 'lookup': return ['reference', 'People need to find individual facts again.'];
+    case 'answer': return ['reply', 'The question can be answered in the current channel.'];
+    case 'discuss': return ['discussion', 'The group needs to contribute and resolve open questions.'];
+    case 'teach':
+      if (live && b.practice)
+        return ['workshop', 'Participants have a live opportunity to practice and get feedback.'];
+      return ['guide', 'Leave steps and a practice check the learner can repeat independently.'];
+    case 'update':
+      if (!live || b.visuals !== 'project' || b.noSlides || b.detail === 'brief')
+        return ['update', 'Readers need the change and its implications quickly.'];
+      break;
+    case 'demonstrate':
+      if (!live) return ['walkthrough', 'Readers must be able to follow the demonstration without a presenter.'];
+      break;
+  }
+  if (live && b.visuals === 'live-demo') return ['demo', 'The audience can watch the behavior directly.'];
+  if (live && b.visuals === 'project' && !b.noSlides && b.detail !== 'context')
+    return ['deck', 'The audience needs to inspect visuals together while the speaker explains them.'];
+  if (live && !context && b.visuals !== 'live-demo')
+    return ['speaker-notes', 'A familiar audience can follow a concise spoken example.'];
+  return ['walkthrough', !live
+    ? 'The explanation must make sense without narration.'
+    : 'The audience needs the context and the worked example together to follow the reasoning.'];
+}
+
+export function selectFormat(input: unknown) {
+  const b = validateBrief(input);
+  const [suggested, why] = fit(b);
+  const primary = b.requested ?? suggested;
+  const profile = decisionProfile(b);
+  const cautions: string[] = [];
+  if (b.requested && primary !== suggested)
+    cautions.push('Honor the requested format. ' + why);
+  if (b.noSlides) cautions.push('Keep the session slide-free.');
+  if (b.delivery !== 'live') cautions.push('Include context, evidence and next steps in the visible content.');
+  if (b.familiarity !== 'familiar') cautions.push('Introduce unfamiliar terms and explain what prompted the work.');
+  if (b.minutes && b.minutes <= 5) cautions.push('Protect time for one worked example and a response. Move optional detail to notes.');
+  if (b.minutes) cautions.push('Fit the material and any discussion into ' + b.minutes + ' minutes.');
+  if (profile && primary !== 'decision') cautions.push('Preserve decision evidence, risks and authority in the chosen format.');
+  const workflow = primary === 'deck' ? 'deck' : primary === 'decision' ? 'document' : 'editorial';
+  return {
+    primary, workflow, profile, explicit: Boolean(b.requested),
+    intent: b.intent, role: b.role, familiarity: b.familiarity, detail: b.detail, visuals: b.visuals,
+    reason: b.requested ? 'The user specified this format.' : why,
+    audience: b.audience, outcome: b.outcome, delivery: b.delivery,
+    assumptions: b.assumptions, cautions,
+    plan: formats[primary],
+    review: workflow === 'deck' ? 'Use the deck planning and rendered review workflow.'
+      : workflow === 'document' ? 'Use the decision profile and coordinated review before drafting.'
+        : 'Check the sources. Ask a reader to reconstruct the point and next action. Test the actual delivery medium.',
+  };
+}
