@@ -6,6 +6,7 @@
  */
 
 import { Command } from 'commander';
+import { registerFormat } from './format.js';
 import { registerDeck } from './deck.js';
 import { registerDocuments } from './document.js';
 import inquirer from 'inquirer';
@@ -54,6 +55,7 @@ program
 
 // Register agentic commands (forge agent ...)
 registerAgenticCommands(program);
+registerFormat(program);
 registerDocuments(program);
 registerDeck(program);
 

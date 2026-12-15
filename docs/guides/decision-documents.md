@@ -1,5 +1,7 @@
 # Decision documents across agents
 
+Start with [format selection](format-selection.md). Continue here when this is the chosen deliverable.
+
 Before drafting, follow [coordinated review](coordinated-review.md). Run `document review route` with the actual writer and any escalation trigger. Use the other family for decision reviews and both for a bakeoff and its consolidated final.
 
 Choose the reader's decision before choosing the voice or output format. Use the same profile and source for every agent. The CLI runs without a model or API key. Run npm ci and npm run build in Forge Signal after installation or a source change.

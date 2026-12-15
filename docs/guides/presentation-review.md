@@ -1,5 +1,7 @@
 # Plan and review a presentation
 
+Start with [format selection](format-selection.md). Continue here when this is the chosen deliverable.
+
 Use this workflow in Claude and Codex for a new presentation or a substantive revision, including an existing outline or walkthrough. Start with the meeting. A script, an example deck or output from `forge generate deck` is draft material. Keep the requested delivery format and one editable source. For an existing deck, inventory its visible copy and notes before changing slides.
 
 ## Plan content before writing slides

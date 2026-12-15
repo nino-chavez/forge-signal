@@ -1,0 +1,52 @@
+# Choose the format before drafting
+
+Use this step in Claude and Codex before content planning, mode classification, style, templates or export. Choose one primary deliverable. A PDF, web page or editable file describes how the reader receives it. A meeting, transcript or prior deck describes the setting or source. Neither decides what to write.
+
+## Establish the job
+
+1. Read the request, meeting invitation, reader contract and relevant records. Name the observable result. What should someone understand, decide, do or contribute?
+2. Identify the primary audience, what they already know and what they would miss without the prior conversation. Separate the person requesting the work from the person authorized to decide.
+3. Identify how the work will be used. Check time, speaker availability, screen access, interaction, accessibility, confidentiality and later reuse. Can everyone follow the argument if the speaker leaves?
+4. Respect a clear requested format, destination and any constraints. A specific edit stays in the existing format. If the user is reconsidering the medium, reassess it. Resolve genuine conflicts from the latest instruction first. Ask only when a missing answer would materially change the output and cannot reasonably be inferred. State consequential assumptions.
+5. Record the choice and why in the working plan. Explain the closest alternative only if it helps the requester. Do not put routing commentary in audience copy. Do not generate extra deliverables just because several formats could work.
+
+## Run the selector
+
+For new communication work, use the local selector. For a simple reply or an explicitly scoped edit, apply the same reasoning inline. No model, network call or saved intake form is necessary. Use the built entry point `node dist/cli/index.js` from the checkout if the `forge` executable is unavailable.
+
+```sh
+forge format select examples/format/show-and-tell.json
+forge format init brief.json
+# Complete the brief before selecting.
+forge format select brief.json
+# Use stdin when no intake file is needed.
+forge format select - < brief.json
+```
+
+The assistant interprets the assignment. The selector applies deterministic rules to that interpretation. Use `forge format select --help` for the accepted values.
+
+| Field | How to set it |
+| --- | --- |
+| intent | Use the audience's job. Explaining how a past decision was made is explain. Asking the reader to choose now is decide, compare-vendors or record-architecture. |
+| outcome, audience | Write the specific action or takeaway and identify who needs it. Carry these into the brief. |
+| role, familiarity | Use team, sponsor, implementer or general. Choose new, mixed or familiar based on knowledge of this topic. |
+| delivery | live means the presenter is present. async means independent reading. both requires an understandable stand-alone version. |
+| visuals | Use project only when the group needs to inspect visuals together. A screen in the room does not count. Use live-demo for behavior people need to watch. Otherwise use none. |
+| detail | Choose context for reasoning, examples or evidence that must stay together. Use brief when short cues suffice. |
+| Optional | minutes is the actual time budget. practice means participants perform a task. noSlides records a firm constraint. Set requested only for a fixed communication format. Record assumptions as text. |
+
+Keep issuer, accessibility, confidentiality and export constraints with the working brief. Do not put confidential details into a shared example. A custom requested artifact outside the supported types remains the user's choice. Apply the reasoning manually rather than forcing it into the list.
+
+## Follow the result
+
+| Need | Primary output and check |
+| --- | --- |
+| A direct answer or status | Reply or update in the requested channel. Lead with the answer or change. |
+| Context, mixed familiarity or later reading | A walkthrough with an opening, worked example, consequence and next action. A new reader should be able to explain the reasoning without narration. |
+| A familiar audience and a spoken example | Speaker notes. Rehearse the time and closing question. |
+| Watch a behavior, discuss a question or practice | Demo, discussion guide or workshop. Include a fallback for a live demo, or expected participant output for an exercise. |
+| Perform, look up or implement | Guide, reference or specification. Test the procedure or trace the acceptance criteria to their sources. |
+| Choose or record a decision | Use [decision profiles](decision-documents.md) and [coordinated review](coordinated-review.md). Run `forge document plan auto --brief brief.json` with the issuer's organization settings. |
+| Inspect shared visuals or an explicit slide request | Use [presentation review](presentation-review.md). Start with `forge deck init plan.json --brief brief.json --slides 5 --seconds 300` using the actual duration and slide count. |
+
+If the selected form is a deck about a decision, carry the decision's evidence, authority, risk and trade-offs into the deck. Do not create a second document unless the task calls for one. An explicit slide request for later reading needs visible context. Do not hide essential reasoning in notes. For non-deck work use the issuer's writing checks and test the actual medium. If understanding depends on the author's explanation, revisit the format before adding more pages.
