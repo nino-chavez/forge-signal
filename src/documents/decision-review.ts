@@ -27,7 +27,7 @@ const branches = [
 const qualifies =
   /\b(?:qualif\w*|pass\w*|meets?|eligible|clear\w*|satisf\w*|fits?|viable|acceptable|compliant)\b/i;
 
-export function reviewDecision(blocks: Passage[], flag: Flag) {
+export function reviewDecision(blocks: Passage[], flag: Flag, selection = true) {
   const seen = new Map<string, number>();
   const paths = new Set<string>();
   for (const [i, { kind, prose }] of blocks.entries()) {
@@ -88,14 +88,14 @@ export function reviewDecision(blocks: Passage[], flag: Flag) {
           paths.add(id);
     }
   }
-  for (const [id] of branches)
+  for (const [id] of selection ? branches : [])
     if (!paths.has(id))
       flag(
         'decision.' + id,
         'Decision rule',
         'State the action when ' +
           {
-            one: 'one offer qualifies',
+            one: 'only one supplier meets the agreed criteria',
             both: 'both qualify',
             neither: 'neither qualifies',
             open: 'required evidence remains open',

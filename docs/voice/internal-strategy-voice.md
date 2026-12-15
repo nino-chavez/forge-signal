@@ -241,4 +241,4 @@ Reference implementations can be found in local `projects/` directories (gitigno
 
 ## Supplier decisions
 
-Apply the [supplier release tests](../guides/editorial-review.md#before-releasing-a-supplier-recommendation). Report what each speaker knows. State the decision once, use the same buyer criteria for every supplier, and give an action for one, both, neither and unresolved offers. Review the rendered page breaks.
+For an initial comparison use [request and reader checks](../guides/request-scope.md). For a supplier choice apply the [supplier release tests](../guides/editorial-review.md#before-releasing-a-supplier-recommendation). Report what each speaker knows. State the decision once, use the same buyer criteria for every supplier, and give an action for one, both, neither and unresolved offers. Review the rendered page breaks.

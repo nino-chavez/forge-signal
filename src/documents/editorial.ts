@@ -34,7 +34,7 @@ const sourceLink = (node: Node) =>
   elements(node, ['a']).some((link) => {
     try {
       const url = new URL(attr(link, 'href') || '');
-      return /^https?:$/.test(url.protocol) && !!text(link);
+      return /^https?:$/.test(url.protocol) && !/(^|\.)slack\.com$/i.test(url.hostname) && !!text(link);
     } catch {
       return false;
     }
@@ -63,7 +63,18 @@ export function auditEditorial(input: string, format: 'html' | 'md', key: string
   const labels = new Set<string>();
   let comparisons = 0,
     risks = 0;
-  const vendor = key === 'vendor-selection';
+  const comparison = key === 'vendor-comparison';
+  const vendor = comparison || key === 'vendor-selection';
+
+  for (const link of elements(doc, ['a'])) {
+    const href = attr(link, 'href')?.trim() || '';
+    const label = text(link);
+    if (/^slack:|^(?:https?:)?\/\/(?:[\w-]+\.)*slack\.com(?=[:/?#]|$)/i.test(href))
+      add('source.chat', 'Link · ' + label.slice(0, 65),
+        'Summarize the request in the document. Replace the conversation link with durable evidence or remove it.', 'review');
+    if (/^(?:click here|here|this link|the thread|this thread|see above)$/i.test(label))
+      add('source.label', 'Link · ' + label, 'Name the source and explain what it supports.', 'review');
+  }
 
   const prose = elements(doc, [
     'h1',
@@ -105,7 +116,7 @@ export function auditEditorial(input: string, format: 'html' | 'md', key: string
       add(
         'opening.context',
         'Opening',
-        'Identify who needs a decision, the problem and why it matters before giving advice.',
+        'Identify who asked, the question and why it matters before giving advice.',
         'review',
       );
   }
@@ -113,7 +124,6 @@ export function auditEditorial(input: string, format: 'html' | 'md', key: string
     const s = text(block, true)
       .replace(/https?:\/\/\S+/g, '')
       .replace(/“[^”]+”|"[^"]+"/g, '');
-    if (!s) continue;
     const at = 'Block ' + (i + 1) + ' · ' + s.slice(0, 65);
     if (
       /^h[1-4]$/.test(tag(block)) &&
@@ -125,6 +135,21 @@ export function auditEditorial(input: string, format: 'html' | 'md', key: string
         'Remove boilerplate reading instructions. Keep navigation only for a specific reader task.',
         'review',
       );
+    if (/\bslack\.com\/(?:archives|app_redirect|client)\b/i.test(text(block, true)))
+      add('source.chat', at, 'Replace the raw conversation URL with a self-contained summary.', 'review');
+    if (!s) continue;
+    // These cues invite a scope check. Only the request and evidence can establish a commitment.
+    if (/\b(?:as (?:previously )?(?:discussed|mentioned|agreed)|per (?:our|the) (?:chat|thread|conversation)|see (?:the )?(?:thread|above|below) for (?:details|context))\b/i.test(s))
+      add('reader.context', at, 'State the relevant fact here so a reader can follow without the conversation.', 'review');
+    if (/\b(?:offers? (?:qualif\w*|pass\w*|meet\w*)|qualifying offers?|required checks?|the agreed limits?|appropriate stakeholders|the usual process)\b/i.test(s))
+      add('writing.specificity', at, 'Name the product, proposal, person or check. Explain what qualifies and who set that condition.', 'review');
+    for (const sentence of s.split(/(?<=[.!?])\s+/)) {
+      if (/\?$/.test(sentence) || /^(?:example|illustration|for example|we propose|we suggest)\b/i.test(sentence)) continue;
+      if (/\b(?:the (?:approved |agreed |first[- ]year |project |client.s )?(?:budget|deadline|approver|tie[- ]?break(?:er)?|tie rule)|within budget|mandatory (?:trial|pilot|demo)|must (?:pass|approve|complete|sign off)|approved requirements?)\b/i.test(sentence))
+        add('scope.commitment', at, 'Trace the obligation, authority or limit to the request or a dated record. Remove it if invented. Label a proposal explicitly.', 'review');
+      if (comparison && /\b(?:qualif(?:y|ies|ying)|purchase approval|award the contract|rank the (?:vendors|offers)|select the (?:winner|lowest)|acceptance criteria|tie[- ]?break(?:er)?)\b/i.test(sentence))
+        add('scope.purchase', at, 'Does the request authorize supplier selection? Keep a first assessment within the question asked.', 'review');
+    }
     if (!cells.has(block) && /\[\s*\d+(?:\s*[,–-]\s*\d+)*\s*\]/.test(s))
       add(
         'evidence.prose',
@@ -134,7 +159,7 @@ export function auditEditorial(input: string, format: 'html' | 'md', key: string
     if (/[;—–]/.test(s))
       add('writing.punctuation', at, 'Split the sentence or use a plain hyphen for a range.');
     if (
-      /\b(?:TODO|TBD|FIXME)\b|\[(?:Draft|Title|Takeaway|Comparison|Requester, problem, stakes and decision)\]/i.test(
+      /\b(?:TODO|TBD|FIXME)\b|\[(?:Draft|Title|Takeaway|Comparison|Requester and question|Requester, problem, stakes and decision)\]/i.test(
         s,
       )
     )
@@ -257,11 +282,11 @@ export function auditEditorial(input: string, format: 'html' | 'md', key: string
               .join(' ')
           : text(el, true),
     }));
-    reviewDecision(passages, add);
+    reviewDecision(passages, add, !comparison);
   }
   if (vendor && !comparisons)
     add('comparison.missing', 'document', 'Add a Criterion table with supplier columns.');
-  if ((vendor || key === 'solution-plan') && !risks)
+  if ((key === 'vendor-selection' || key === 'solution-plan') && !risks)
     add('risk.missing', 'document', 'Add the risk register.');
   const errors = findings.filter((f) => f.severity === 'error').length;
   return {

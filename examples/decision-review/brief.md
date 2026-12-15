@@ -9,7 +9,7 @@ We recommend a replay test before we choose a supplier. The two fictional quotes
 
 ## What would change the choice
 
-Both quotes cover 20 editors, 12 months and the same storage limit. If both pass the recovery test, use the lower year-one cost. If only one passes, confirm its total cost fits the budget before proceeding.
+Both quotes cover 20 editors, 12 months and the same storage limit. If both pass the recovery test, use the lower year-one cost. If only one passes, confirm its total cost before proceeding.
 
 ## Next steps
 

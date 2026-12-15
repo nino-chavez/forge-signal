@@ -63,6 +63,9 @@ test('anonymous multi-page handoff, both transports and release gates', async (t
     'evidence.txt',
     'prompt.txt',
   ]);
+  const rubric = readFileSync(join(blind, 'prompt.txt'), 'utf8');
+  for (const cue of ['original ask', 'newcomer', 'invented requirements', 'private chats'])
+    assert.ok(rubric.includes(cue), cue);
   assert.doesNotMatch(readFileSync(join(blind, 'prompt.txt'), 'utf8'), /claude|codex/i);
   assert.throws(() => run(job), /Missing/);
   // Fake binaries consume the actual image arguments or stream. No network.

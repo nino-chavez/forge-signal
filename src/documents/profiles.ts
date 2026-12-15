@@ -2,6 +2,12 @@ import { marked, type Token } from 'marked';
 
 // Each page is a reader task, with an ordered set of required section headings.
 export const profiles = {
+  'vendor-comparison': {
+    guide: 'internal-strategy',
+    reader: 'Someone seeking a first assessment of suppliers',
+    job: 'Answer the original question. Compare documented differences, disclose relationships and leave unsupported claims open.',
+    pages: [['Comparison', 'Our assessment', 'What the evidence shows']],
+  },
   'vendor-selection': {
     guide: 'internal-strategy',
     reader: 'Internal team evaluating suppliers',
@@ -52,11 +58,11 @@ export function plan(key: string) {
     .map(([label, ...sections], i) =>
       [
         '# ' + (i ? label : '[Title]'),
-        key === 'vendor-selection' && !i ? '[Requester, problem, stakes and decision]' : '[Takeaway]',
+        key === 'vendor-comparison' ? '[Requester and question]' : key === 'vendor-selection' && !i ? '[Requester, problem, stakes and decision]' : '[Takeaway]',
         ...(key === 'vendor-selection' && i === 1 ? ['[Comparison]'] : []),
         ...sections.flatMap((section) => [
           '## ' + section,
-          section.startsWith('Risks') ? '[Risk register]' : '[Draft]',
+          section === 'What the evidence shows' ? '[Comparison]' : section.startsWith('Risks') ? '[Risk register]' : '[Draft]',
         ]),
       ].join('\n\n'),
     )
@@ -71,7 +77,10 @@ export function plan(key: string) {
     layout: 'decision-brief/v1',
     review: [
       'Before drafting, run document review route. Follow docs/guides/coordinated-review.md for escalation and blind handoff.',
-      'Open with the requester, problem, stakes and decision before advice. Lead later sections with takeaways.',
+      'Record the original ask, later changes, intended reader and confirmed constraints in the private brief. Check every section against that scope.',
+      'Introduce the requester, question and stakes before advice. Define unfamiliar terms and replace vague labels. Use durable sources instead of chat links.',
+      'Read the opening without the brief. Explain the point and action, then check against the original request. Remove invented requirements and label examples.',
+      ...(key === 'vendor-comparison' ? ['Keep this an assessment. Omit procurement steps, mandatory trials, scoring and budget assumptions.'] : []),
       'Omit reading instructions and optional contents unless navigation needs them. Use descriptive links in prose.',
       'Read the complete render as a newcomer. Blind reviews include every page, cover through sources.',
       ...(key === 'vendor-selection'
@@ -84,7 +93,7 @@ export function plan(key: string) {
       'Link factual claims to evidence. Label proposals, assumptions and illustrative numbers.',
       'Missing evidence stays open. Only observed mismatches against agreed criteria count as failures.',
       'Use one criterion per row. Give every supplier cell a direct link, a numbered source or Open with a verification step.',
-      'Record each conditional risk, impact, mitigation, proposed or confirmed owner and checkpoint.',
+      ...(key === 'vendor-comparison' ? [] : ['Record each conditional risk, impact, mitigation, proposed or confirmed owner and checkpoint.']),
       'Run document check with --strict and the issuer writing check. Resolve findings before release.',
       'Show the arithmetic. Use a table for comparisons. Verify layout and links in both outputs.',
     ],
@@ -121,7 +130,7 @@ export function parseDocument(source: string) {
   const key = match[1];
   const spec = profile(key);
   const body = source.slice(match[0].length);
-  if (/\[(Title|Takeaway|Draft|Comparison|Risk register)\]/.test(body))
+  if (/\[(Title|Takeaway|Draft|Comparison|Requester and question|Risk register)\]/.test(body))
     throw Error('Complete the draft placeholders');
   const parts = body.split(/\r?\n---\r?\n/);
   if (parts.length !== spec.pages.length)
@@ -154,7 +163,7 @@ export function parseDocument(source: string) {
       blocks.at(-1)?.kind === 'section'
     )
       throw Error(label + ': expected title, takeaway and populated sections: ' + sections.join(', '));
-    if (key === 'vendor-selection' && index === 1) {
+    if ((key === 'vendor-selection' && index === 1) || key === 'vendor-comparison') {
       const table = blocks.find((b) => b.kind === 'table');
       if (!table || table.rows[0].length < 3)
         throw Error('Include a criterion column and at least two vendor columns in the comparison');

@@ -11,7 +11,7 @@ Before drafting, follow [coordinated review](../../docs/guides/coordinated-revie
 
 Read applicable workspace AGENTS.md instructions first. Keep one editable source and identify rendered snapshots. Locate Forge Signal from this SKILL.md's real path (two directories above its folder), FORGE_SIGNAL_ROOT, or the current Forge Signal checkout. Read docs/guides/decision-documents.md there. Use absolute source and output paths in the user's project. Keep sensitive material out of Forge Signal.
 
-Choose the profile by who needs to decide what. An internal vendor comparison uses vendor-selection even when engineering checks are required. A proposal to an internal team uses solution-plan. An architecture decision record uses adr. Advice written directly for a client sponsor uses client-recommendation. Preserve explicit user choices.
+Choose the profile by who needs to decide what. Apply [request and reader checks](../../docs/guides/request-scope.md). Use vendor-comparison for an initial assessment and vendor-selection for an internal supplier choice. A proposal to an internal team uses solution-plan. An architecture decision record uses adr. Advice written directly for a client sponsor uses client-recommendation. Preserve explicit user choices.
 
 Run node "$root/dist/cli/index.js" document plan <profile> --context "<project-directory>" from the user's project. If a named organization appears in configured, repeat with --organization "<name>". Read the returned voice, editorial and audit files under the repo root. Honor the reader, job, approved kit and status. A native editing surface can hold a draft. Deliver the requested formats using the plan's rendering path.
 

@@ -26,8 +26,9 @@ export function registerDocuments(program: Command) {
     .option('--context <path>', 'Project or destination directory', process.cwd())
     .action((key, options) => {
       if (key === 'auto' && !options.brief) throw Error('Supply --brief for automatic routing');
-      if (options.brief) {
-        const selection = selectFormat(readBrief(options.brief));
+      const selection = options.brief ? selectFormat(readBrief(options.brief)) : undefined;
+      const context = selection ? { formatContext: selection } : {};
+      if (selection) {
         if (selection.workflow !== 'document' || !selection.profile)
           throw Error('Selected ' + selection.primary + '. ' + selection.reason);
         if (key !== 'auto' && key !== selection.profile)
@@ -38,13 +39,13 @@ export function registerDocuments(program: Command) {
       const rule = organization(rules, [options.context], '', options.organization);
       if (rule) {
         if (options.template) throw Error('Use the organization HTML template at ' + rule.template);
-        console.log(JSON.stringify(organizationPlan(key, rule), null, 2));
+        console.log(JSON.stringify({ ...organizationPlan(key, rule), ...context }, null, 2));
         return;
       }
       const spec = plan(key);
       const configured = rules.map((r) => r.name);
       process.stdout.write(
-        options.template ? spec.template : JSON.stringify({ ...spec, configured }, null, 2) + '\n',
+        options.template ? spec.template : JSON.stringify({ ...spec, configured, ...context }, null, 2) + '\n',
       );
     });
   command

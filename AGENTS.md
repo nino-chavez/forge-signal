@@ -3,7 +3,9 @@
 
 ## Choose the format first
 
-For new deliverables or a change of medium, both Claude and Codex must follow [format selection](docs/guides/format-selection.md) before content planning, classification, templates or generation. Infer the intended outcome, reader and prior knowledge, delivery setting, time, visual needs and later use. Run `forge format select` (or `node dist/cli/index.js format select` in a built checkout) on the brief. Record one primary format and the reason. Respect explicit requests and preserve the existing format for scoped edits. Use the same reasoning inline for simple replies. A meeting does not imply slides.
+For every new draft or revision, both assistants follow `docs/guides/request-scope.md`. Preserve the original ask and later changes. Verify constraints, use concrete names and check the full result without the conversation. Use `vendor-comparison` for initial feedback and reserve internal `vendor-selection` for a request to choose.
+
+For new deliverables or a change of medium, both Claude and Codex must follow [format selection](docs/guides/format-selection.md) before content planning, classification, templates or generation. Infer the intended outcome, reader and prior knowledge, delivery setting, time, visual needs and later use. Run `forge format select` (or `node dist/cli/index.js format select` in a built checkout) on the brief. Record the narrative structure, one deliverable and the delivery medium separately. Explain how each fits the audience and outcome. Respect explicit requests and preserve the existing format for scoped edits. Use the same reasoning inline for simple replies. A meeting does not imply slides.
 
 ## Plan and review the chosen format
 
@@ -11,7 +13,7 @@ For presentations and deck revisions, follow [presentation planning and review](
 
 Before drafting a decision document, follow [coordinated review](docs/guides/coordinated-review.md). Run `document review route` with the actual writer and any escalation trigger. Use the other family for decision reviews and both for a bakeoff and its consolidated final.
 
-For vendor selection, solution plans, ADRs and client recommendations, use the [shared decision document workflow](docs/guides/decision-documents.md) before generic mode selection. Run `forge document plan <profile>` and use the issuer’s approved template. Apply the [editorial review](docs/guides/editorial-review.md) to the source before handoff.
+For vendor comparisons, vendor selection, solution plans, ADRs and client recommendations, use the [shared decision document workflow](docs/guides/decision-documents.md) before generic mode selection. Run `forge document plan <profile>` and use the issuer’s approved template. Apply the [editorial review](docs/guides/editorial-review.md) to the source before handoff.
 
 ## Docs Index
 

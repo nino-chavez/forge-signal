@@ -1,10 +1,14 @@
 # Editorial review for decision documents
 
+Apply the [request and reader checks](request-scope.md). Keep the original question and later changes in the evidence for editorial review. Withhold them during a cold read.
+
 Before drafting, follow [coordinated review](coordinated-review.md). Run `document review route` with the actual writer and any escalation trigger. Use the other family for decision reviews and both for a bakeoff and its consolidated final.
 
 Use the same source and review rules in Claude Code and Codex. Record one of three outcomes for the draft. **Revise** means a required field or writing check failed. **Review** means a person must inspect a claim. **Pass** means the automated checks found no issues. The outcome applies to the writing. A supplier can only fail a test when the evidence shows a mismatch.
 
-## Start with the decision
+## Start with the question
+
+For initial feedback use `vendor-comparison`. Keep the comparison table and evidence checks. Skip purchasing outcomes, acceptance criteria and a risk register unless the request calls for them. For an actual decision follow the steps below.
 
 Name the reader, the action requested, the recommendation and the condition that would change it. Keep proposals separate from approved decisions. Identify commercial relationships and use identical criteria for each supplier.
 
@@ -19,9 +23,9 @@ Name the reader, the action requested, the recommendation and the condition that
 
 A missing listing gives us a question. A retired component tells us about that release. Before ruling out a product, verify the current alternative. If sources disagree, preserve both dates and ask for a scoped answer. Check that each source supports the wording, even when the link resolves.
 
-## Make offers comparable
+## Compare suppliers on the same basis
 
-Use one Criterion column and one column for each named supplier. Include fit for the intended use, evidence for the acceptance test and comparable costs. Keep the period, currency, volume, service tier and tax assumptions consistent. Show the arithmetic. Give each supplier cell its own named web link, a numbered reference such as [1] to a linked item in a single ordered Sources list, or an action such as “Open. Ask for a dated quote.” A reference list alone cannot establish which source supports a claim.
+Use one Criterion column and one column for each named supplier. Include acceptance tests and costs only when relevant and supported. Keep the period, currency, volume, service tier and tax assumptions consistent. Show the arithmetic. Give each supplier cell its own named web link, a numbered reference such as [1] to a linked item in a single ordered Sources list, or an action such as “Open. Ask for a dated quote.” A reference list alone cannot establish which source supports a claim.
 
 ## Make each risk actionable
 
@@ -55,7 +59,7 @@ For a blind review give each independent reviewer all rendered pages in order, i
 ## Before releasing a supplier recommendation
 
 1. Check each decision-changing sentence against its actual source. Match the speaker, population, date, product version and scope. A colleague's experience belongs to that person. An account lead's prediction does not establish buyer preference. Silence about an agreement leaves it unconfirmed. Link the source beside the claim and separate observations, proposals and unknowns. Read the claim and the source together even if all links pass.
-2. Disclose commercial ties. Remove the names and exchange suppliers. The same requirement and ranking must still apply. Give partner status zero weight. A verified benefit for the buyer can enter the same cost or service comparison for either offer. Record the contract term and count it once. Ask the buyer to approve the criteria and tie rule before testing.
+2. Disclose commercial ties. Remove the names and exchange suppliers. The same requirement and ranking must still apply. Give partner status zero weight. A verified benefit for the buyer can enter the same cost or service comparison for either offer. Record the contract term and count it once. Use a tie rule only if the decision calls for one and the buyer confirms it.
 3. Write the action for each outcome, one sentence or table row per case. Only one qualifies, both qualify, neither qualifies, or required evidence remains unresolved. Specify who obtains missing proof and when. A missing answer cannot count as a failed test. Distinguish the proposed rule from an accepted buying policy.
 4. Budget space by reader task. Give the answer on the first body page after the context. Combine related tasks under useful subheadings. State each point once. Use links that travel with the handoff. Check the printed pages for split rows, orphaned headings and sparse continuation pages. Reflow or combine the material without shrinking type. Keep a longer section only for a concrete reader need.
 

@@ -8,7 +8,8 @@ Choose the reader's decision before choosing the voice or output format. Use the
 
 | Reader job | Profile | Writing guide | Default page sequence |
 |---|---|---|---|
-| An internal team compares suppliers | vendor-selection | Internal Strategy | Decision, comparison, validation |
+| A reader wants a first comparison | vendor-comparison | Internal Strategy | Request, assessment, evidence |
+| An internal team chooses a supplier | vendor-selection | Internal Strategy | Decision, comparison, validation |
 | An internal team chooses an approach | solution-plan | Internal Strategy | Proposal, delivery |
 | Engineers record a technical choice | adr | Solution Architecture | Decision, implementation |
 | A client sponsor receives advice | client-recommendation | Executive Advisory | Recommendation, evidence |
