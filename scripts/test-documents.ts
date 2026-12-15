@@ -355,3 +355,14 @@ test('flag context dependencies in links, captions and tables without scanning p
   assert.ok(run('<table><tr><td>The approved budget is $100.</td></tr></table>').includes('scope.commitment'));
   assert.deepEqual(run('<p><code>As discussed</code> <a href="https://example.org">Recovery guide</a></p>'), []);
 });
+
+test('comparison depth flags excessive research and long cells while preserving short assessments', () => {
+  const base = draft('vendor-comparison');
+  const run = (s: string) => auditEditorial(s, 'md', 'vendor-comparison');
+  assert.equal(run(base).density.tables, 1);
+  assert.ok(run(base + '\n\n' + 'word '.repeat(701)).findings.some(f => f.rule === 'depth.length'));
+  assert.ok(run(base + '\n\n' + comparison).findings.some(f => f.rule === 'depth.tables'));
+  const extra = ['A','B','C','D'].map(x => '| ' + x + ' | Open. Ask for help. | Open. Ask for help. |').join('\n');
+  assert.ok(run(base.replace(comparison, comparison + '\n' + extra)).findings.some(f => f.rule === 'depth.criteria'));
+  assert.ok(run(base.replace('Public price', 'word '.repeat(46))).findings.some(f => f.rule === 'density.cell'));
+});

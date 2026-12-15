@@ -1,6 +1,6 @@
 # Editorial review for decision documents
 
-Apply the [request and reader checks](request-scope.md). Keep the original question and later changes in the evidence for editorial review. Withhold them during a cold read.
+Apply the [depth and density checks](request-scope.md#set-depth-before-drafting) and [reviewer calibration](request-scope.md#calibrate-reviewers-before-comparing). Keep the original question and later changes in the evidence for editorial review. Withhold them during a cold read.
 
 Before drafting, follow [coordinated review](coordinated-review.md). Run `document review route` with the actual writer and any escalation trigger. Use the other family for decision reviews and both for a bakeoff and its consolidated final.
 

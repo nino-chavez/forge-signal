@@ -1,3 +1,4 @@
+import { calibration, disagreements } from './calibration.js';
 import { createHash, randomInt, randomUUID } from 'node:crypto';
 import { execFileSync, spawnSync } from 'node:child_process';
 import {
@@ -95,6 +96,7 @@ export function prompt(job: Job) {
       'Compare the reconstructed purpose with the original ask and later instructions in the evidence. If absent, say scope is unverified. Separate confirmed facts, suggestions, examples and unknowns.',
       'Flag invented requirements, budgets, owners, deadlines, mandatory trials or scoring rules as blockers. A request for initial feedback does not authorize a buying process. Do not demand unrelated sections.',
     ]),
+    ...(job.stage ? [] : [calibration]),
     ...(job.stage ? deckTasks[job.stage] : [
       'For each document explain the request, stakes and action from its first two pages. Inspect every page in order including cover, tables and references. Then compare consequential claims with evidence.txt.',
       'Check decision logic, authority, source scope, missing versus failed tests, neutrality, alternatives, readability, clipping and sparse pages. Check costs, risk owners and deadlines only where relevant to the ask. Flag unsupported material claims or unreadable pages as blockers.',
@@ -351,7 +353,15 @@ export function run(dir: string, send = false) {
     };
   });
   load(dir);
-  const issues = reports.some(
+  const differences: string[] = [];
+  if (reports.length === 2) {
+    const [a, b] = reports;
+    if (a.verdict !== b.verdict) differences.push('verdict');
+    for (const label of Object.keys(a.scores))
+      for (const axis of disagreements(a.scores[label], b.scores[label]))
+        differences.push(label + '.' + axis);
+  }
+  const issues = differences.length > 0 || reports.some(
     (r) =>
       r.verdict === 'revise' ||
       r.blockers.length ||
@@ -363,7 +373,8 @@ export function run(dir: string, send = false) {
       : issues
         ? 'revise and repeat'
         : 'owner review';
-  return { mode, reports, next, issues };
+  return { mode, reports, next, issues, differences,
+    resolution: differences.length ? 'Reconcile disputed findings against the request, cited evidence and rendered pages before release. Record reasons. Do not average scores.' : undefined };
 }
 
 export function registerReview(parent: Command) {

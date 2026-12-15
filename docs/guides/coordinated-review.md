@@ -1,6 +1,6 @@
 # Coordinated review for decision documents
 
-Apply the [request and reader checks](request-scope.md). Keep the original question and later changes in the evidence for editorial review. Withhold them during a cold read.
+Apply the [depth and density checks](request-scope.md#set-depth-before-drafting) and [reviewer calibration](request-scope.md#calibrate-reviewers-before-comparing). Keep the original question and later changes in the evidence for editorial review. Withhold them during a cold read.
 
 Choose the review before drafting. Record the decision, audience, stakes, writer, trigger and accountable editor in the project. The editor owns the final call. Use Codex as a starting writer when no one has started. Keep a Claude draft in progress and reverse the handoff. Revisit defaults using actual revision time and material misses across projects.
 

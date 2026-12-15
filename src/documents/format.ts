@@ -1,3 +1,4 @@
+import { depthPlan } from './calibration.js';
 import { readFileSync } from 'node:fs';
 import type { profiles } from './profiles.js';
 
@@ -177,6 +178,7 @@ export function selectFormat(input: unknown) {
   else if (profile && primary !== 'decision') cautions.push('Preserve decision evidence, risks and authority in the chosen format.');
   const workflow = primary === 'deck' ? 'deck' : primary === 'decision' || primary === 'comparison' ? 'document' : 'editorial';
   return {
+    editorial: depthPlan(profile),
     narrative, deliverable: primary, medium,
     primary, workflow, profile, explicit: Boolean(b.requested),
     intent: b.intent, role: b.role, familiarity: b.familiarity, detail: b.detail, visuals: b.visuals,

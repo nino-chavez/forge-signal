@@ -131,3 +131,10 @@ console.log(claude?JSON.stringify({type:'result',result}):result);
   writeFileSync(pdf, 'new');
   assert.throws(() => run(job), /changed/);
 });
+
+test('distinguish a disputed release boundary from differences in polish', async () => {
+  const { disagreements, firstRead, calibration } = await import('../src/documents/calibration.js');
+  assert.match(firstRead.guidance, /practical consequence/);
+  assert.match(calibration, /missing reasoning at most 3/);
+  assert.deepEqual(disagreements({voice:4, structure:3, visuals:2}, {voice:5, structure:4, visuals:5}), ['structure','visuals']);
+});

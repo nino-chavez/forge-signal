@@ -1,3 +1,4 @@
+import { depthPlan } from './calibration.js';
 import { marked, type Token } from 'marked';
 
 // Each page is a reader task, with an ordered set of required section headings.
@@ -76,6 +77,7 @@ export function plan(key: string) {
     editorial: 'docs/guides/editorial-review.md',
     layout: 'decision-brief/v1',
     review: [
+      depthPlan(key).guidance,
       'Before drafting, run document review route. Follow docs/guides/coordinated-review.md for escalation and blind handoff.',
       'Record the original ask, later changes, intended reader and confirmed constraints in the private brief. Check every section against that scope.',
       'Introduce the requester, question and stakes before advice. Define unfamiliar terms and replace vague labels. Use durable sources instead of chat links.',
