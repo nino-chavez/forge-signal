@@ -39,6 +39,19 @@ In the private plan, state what the reader should be able to say or do, the few 
 - For a first comparison, review a source above 700 visible words including cover, multiple tables, more than four comparison rows or a cell above 45 words. These are review signals. Record justified exceptions in the working notes and report any remaining strict flags. Never pad or shrink type to satisfy counts.
 - Check each rendered page for one distinct purpose. Inspect body pages below 180 or above 360 words for stranded copy or crowding, including any breaks inside comparisons. Inspect tables at 375px. Keep labels with their values and stack narrow columns when wrapping obscures the comparison. A diagram or a short closing section may justify low density.
 
+## Solutions advisory
+
+Use this approach when someone asks for judgment they can relay. Keep the vendor-comparison profile for an initial opinion. A factual lookup can stay short. A request to choose or authorize a supplier belongs in vendor-selection. Follow the requested medium and issuer design. These are reasoning checks, not required headings.
+
+1. Name the requester, the end reader, their situation and the question before giving advice. Disclose relationships that could influence the answer. Separate personal familiarity, published guidance and observed results.
+2. Say what to investigate first and why. Connect a dated or scoped fact to a consequence for this particular use. If neither option leads, explain the uncertainty that matters. Avoid inferring product limitations from a missing listing or an old component guide.
+3. Change one plausible assumption. Explain how a different outcome or new evidence would change the advice. Give the smallest useful demonstration, what to observe and how the result changes the next step. Label examples. Never quietly turn one into a client requirement.
+4. Give the requester wording they can relay and the end reader a concrete question or action. Where cost matters, compare usage definitions, supported plans and a common workload. Label hypothetical limits separately from actual terms. Leave unsupported staffing, spending and implementation claims open.
+
+**Example.** A library wants a single deleted file back without losing newer work. Cedar documents a single-file restore. Pine describes restoring the archive. Start with Cedar unless Pine can restore to a separate folder. In a test folder, back up two files, delete one and edit the other. Restore and verify that the missing file returns and the newer edit survives. For whole-archive disaster recovery, this test would tell the director little about downtime.
+
+**Blind review.** In the synthesis, state what the requester can relay and what the end reader could do differently. Challenge the conclusion with another credible goal or interpretation. Quote the link from evidence to consequence. Explain the harm if it is missing. Record any remaining disagreement and review every changed render in a fresh packet.
+
 ## Test the value of the advice
 
 Assume professional competence. Supply the context specific to this case. When the reader asks for judgment, try replacing the organization and options with unrelated ones. If the advice still works unchanged, trace a documented difference to its practical consequence for this reader. Explain which unanswered question could change that view and how. If the evidence cannot distinguish the options, explain why and identify the smallest useful check. Keep hypothetical examples conditional.

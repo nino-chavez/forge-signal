@@ -114,6 +114,8 @@ test('keep the request separate from the inferred outcome and procurement author
   const r = select({intent:'compare-vendors', originalAsk, delivery:'async'});
   assert.equal(r.originalAsk, originalAsk);
   assert.equal(r.profile, 'vendor-comparison');
+  assert.equal(r.editorial.approach, 'Solutions advisory');
+  assert.equal(r.editorial.questions?.length, 4);
   assert.equal(r.workflow, 'document');
   assert.equal(r.deliverable, 'comparison');
   assert.equal(select({intent:'select-vendor'}).profile, 'vendor-selection');

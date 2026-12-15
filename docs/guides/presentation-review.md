@@ -53,3 +53,5 @@ Two fresh reviewers receive the images, rubric, approved evidence and plan. Each
 A missing or invalid review stops the workflow. A revise verdict, blocker or any score below 4/5 returns exit 2. Check the reports, address the findings and repeat the affected stage. Reuse the same plan review only for layout-only edits. Re-export and review the entire changed render in a new folder. Re-running send resumes missing reports only. Check is offline. If using a fresh desktop session manually, provide only the respective blind folder and save the exact rubric JSON beside private.json under the reviewer name. Never edit a score to pass.
 
 Record the reviewed version, both verdicts, coverage and remaining caveats. Only the accountable editor can release a presentation. A review never authorizes external distribution.
+
+Follow [automatic Claude session cleanup](coordinated-review.md#automatic-claude-session-cleanup) after every desktop review stage. Register each stage separately.

@@ -315,17 +315,61 @@ function invoke(model: Model, dir: string, job: Job) {
 function saveImage(from: string, to: string) {
   writeFileSync(to, readFileSync(from), { flag: 'wx', mode: 0o600 });
 }
+// Only the coordinator can see Desktop. Keep its session identity outside blind/.
+const desktopFile = 'claude-desktop.json';
+const archiveFile = 'claude-archived.json';
+function desktopState(dir: string, job: Job) {
+  const path = join(dir, desktopFile);
+  if (!existsSync(path)) return undefined;
+  const record = JSON.parse(readFileSync(path, 'utf8'));
+  if (record.id !== job.id || !validSession(record.session)) throw Error('Wrong Desktop session record');
+  const { session } = record;
+  const receipt = join(dir, archiveFile);
+  if (existsSync(receipt)) {
+    const saved = JSON.parse(readFileSync(receipt, 'utf8'));
+    if (saved.id !== job.id || saved.session !== session) throw Error('Wrong archive receipt');
+    return { session, action: 'archived' };
+  }
+  const file = join(dir, 'claude.json');
+  if (!existsSync(file)) return { session, action: 'await report' };
+  validate(job, readFileSync(file, 'utf8'));
+  return { session, action: 'archive', instruction:
+    'Coordinator: verify this exact completed review session in Claude Desktop, archive it, verify the UI, then record --archived. Never match by title alone.' };
+}
+
+function validSession(value: unknown): value is string {
+  return typeof value === 'string' && /^local_[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value);
+}
+
+export function desktop(dir: string, session: string, archived = false) {
+  const job = load(dir);
+  if (!job.stage && !route(job.options).reviewers.includes('claude'))
+    throw Error('No Claude review assigned');
+  if (!validSession(session)) throw Error('Expected the exact Claude Desktop local_ session ID');
+  const state = desktopState(dir, job);
+  if (state && state.session !== session) throw Error('Different Desktop session registered');
+  const data = json({ id: job.id, session });
+  if (archived) {
+    if (!state || state.action === 'await report') throw Error('Register and validate the Claude report first');
+    if (state.action === 'archive') save(join(dir, archiveFile), data);
+  } else if (!state) {
+    save(join(dir, desktopFile), data);
+  }
+  return desktopState(dir, job);
+}
+
 export function run(dir: string, send = false) {
   const job = load(dir);
   const { mode, reviewers } = job.stage
     ? { mode: job.stage, reviewers: models }
     : route(job.options);
+  const fallback = desktopState(dir, job);
   // A failed provider must not prevent a second independent review.
   if (send) {
     const errors: string[] = [];
     for (const m of reviewers) {
       const file = join(dir, m + '.json');
-      if (existsSync(file)) continue;
+      if (existsSync(file) || (m === 'claude' && fallback)) continue;
       load(dir);
       try {
         const raw = invoke(m, dir, job);
@@ -373,7 +417,8 @@ export function run(dir: string, send = false) {
       : issues
         ? 'revise and repeat'
         : 'owner review';
-  return { mode, reports, next, issues, differences,
+  const cleanup = desktopState(dir, job);
+  return { mode, reports, next, issues, differences, cleanup,
     resolution: differences.length ? 'Reconcile disputed findings against the request, cited evidence and rendered pages before release. Record reasons. Do not average scores.' : undefined };
 }
 
@@ -404,6 +449,10 @@ export function registerReview(parent: Command) {
         throw Error('Inspect the packet and confirm authorized sharing with --approved');
       report(run(resolve(dir), true));
     });
+  cmd.command('desktop <directory> <session>')
+    .description('Track a dedicated Claude Desktop fallback and validate its report before archiving')
+    .option('--archived', 'Record that the coordinator verified archival in Claude Desktop')
+    .action((dir, session, o) => console.log(json(desktop(resolve(dir), session, o.archived))));
   cmd
     .command('check <directory>')
     .description('Verify all responses and input hashes offline')
@@ -412,4 +461,5 @@ export function registerReview(parent: Command) {
 function report(result: ReturnType<typeof run>) {
   console.log(json(result));
   if (result.issues || result.mode === 'bakeoff') process.exitCode = 2;
+  else if (result.cleanup?.action === 'archive') process.exitCode = 3;
 }
