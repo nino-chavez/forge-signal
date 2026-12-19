@@ -29,6 +29,14 @@ forge document check source.html --cases cases.json --strict --json
 
 Read `caseReview.outsideCaseFile` for uncovered rules. Legacy audits can run without a case file. Report coverage limits. The checker compares literal input values, result labels, IDs and statuses. A reviewer still needs to read the named sources, compare the draft to the examples and independently try to pass each test with a different implementation.
 
+## Check the decision against the test
+
+For each confirmed rule, read the cited decision before looking at the example. Write the fact that activates the decision in `condition` on its governing `decision` source. Independently derive `testCondition` on the rule from the example. Use the same short wording for the same fact. For example, a loan policy for an expired card cannot establish the response to a reserved item. If the conditions differ, test the approved case and keep the other outcome proposed or open. Split rules with different triggers. Never copy a label just to clear a warning.
+
+For any import or migration set `importRule` to true and supply the complete `import` object. Describe what was loaded and what the user sees independently. The checker also looks for import language in source claims, questions and visible rules or tests. With a case file, uncovered confirmed and import rules fail the audit. A matching label cannot establish that a source governs a scenario.
+
+Before handoff, change only an item assigned solely to the target when testing isolation. Verify the target gained the item, comparison groups did not, and a shared item remained unchanged. When testing duplicates, verify each active list reaches the same user. Expect one item before exclusion and zero after it. Check approval, owner, due date and deployment claims at their sources. Keep requests for verification separate from observed results. Have the reviewer try a different implementation against the same examples.
+
 ## Write a rule that two teams can test the same way
 
 Give each definition a stable ID such as FR-1 or C1. Use the middle dot and status at the start of a paragraph. Keep each record in a separate paragraph. Put its named durable source on the same line as a confirmed rule. Keep examples illustrative. Here is a fictional library proposal.

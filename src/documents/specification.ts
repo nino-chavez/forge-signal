@@ -1,3 +1,4 @@
+import { importCue } from './spec-cases.js';
 // Visible authoring contract. Never infer approval or test results from prose.
 export const functional = 'functional-specification';
 export const starter = {
@@ -7,6 +8,8 @@ export const starter = {
 };
 export const guidance = [
   'Before drafting, use document preflight --template. For each disputed or high-impact rule, compare two implementations and vary one input. Run preflight on the private case file and reuse it with --cases during audit and check.',
+  'For confirmed rules extract condition on the governing decision source and testCondition on the rule independently. Compare the trigger and the facts in each scenario. Mark imports with importRule true and include import details.',
+  'For isolation tests change a record exclusive to the target. For duplicate tests verify both active inputs reach the same user before blocking the item. Verify owners and deadlines separately.',
   'Open with who will adapt or approve this work. Define status terms, systems, roles and sample data before using them. Keep IDs stable across edits.',
   'Read the current decision, ticket criteria, guide, earlier draft and reported results separately. State the exact conflict and which outcome changes. A backlog item specifies intent. It cannot prove deployment.',
   'Separate write confirmation from user-visible results. Distinguish request identifiers from storage keys. Test normal, delegated and directly signed-in users separately at the same account.',
@@ -22,7 +25,7 @@ export const guidance = [
 ];
 export type Passage = { kind: string; prose: string; links: string[] };
 type Issue = (rule: string, location: string, message: string, severity?: 'error' | 'review') => void;
-type Rule = { id: string; status: string; links: string[]; tests: number; exceptions: number; decisions: number; references: string[] };
+type Rule = { importRule?: boolean; id: string; status: string; links: string[]; tests: number; exceptions: number; decisions: number; references: string[] };
 
 export function auditSpecification(blocks: Passage[], add: Issue) {
   const rules = new Map<string, Rule>();
@@ -31,10 +34,14 @@ export function auditSpecification(blocks: Passage[], add: Issue) {
     const at = prose.slice(0, 85);
     if (/\b(?:backlog (?:story|ticket)|ticket|[A-Z]{2,}-\d+)\s+(?:[A-Z]+-\d+\s+)?(?:returns|enforces|prevents|blocks|implements|delivers|stores)\b/i.test(prose))
       add('spec.implementation', at, 'Does this describe a ticket or observed behavior? Name the build evidence or attribute the requirement to the ticket.', 'review');
-    const sample = /\b(?:dry[ -]run|sample (?:run|import|data))\b/i.test(prose);
-    const unclearMode = /\bdefault\b/i.test(prose) &&
-      !/\b(?:selected|used|ran in|unknown|unreported|unspecified|not recorded|does not (?:say|identify))\b/i.test(prose);
-    if (sample && (unclearMode || /(?<!not )\b(?:proves?|guarantees?|confirms?|validates?)\b/i.test(prose)))
+    const overclaim = prose.split(/(?<=[.!?])\s+/).some(sentence => {
+      if (!/\b(?:dry[ -]run|sample (?:run|import|data))\b/i.test(sentence)) return false;
+      const unclearMode = /\bdefault\b/i.test(sentence) &&
+        !/\b(?:selected|used|ran in|unknown|unreported|unspecified|not recorded|does not (?:say|identify))\b/i.test(sentence);
+      const claim = /(?<!not )\b(?:proves?|guarantees?|confirms?|validates?)\b(?!\s+(?:whether|if)\b)/i;
+      return unclearMode || claim.test(sentence.replace(/^(?:please )?(?:confirm|validate|verify)\b/i, ''));
+    });
+    if (overclaim)
       add('spec.sample', at, 'Limit the claim to the recorded inputs and mode. Identify untested dependencies and verification access.', 'review');
     if (/\b(?:yes|no)\s*,\s*(?:yes|no)\s*,\s*(?:yes|no)\b/i.test(prose))
       add('spec.actors', at, 'Pair each expected result with its actor, session and scope.', 'review');
@@ -69,6 +76,7 @@ export function auditSpecification(blocks: Passage[], add: Issue) {
     }
     else if (!rules.size && kind === 'p' && prose.split(/\s+/).length >= 6) intro = true;
     if (current) {
+      if (importCue.test(prose)) current.importRule = true;
       current.links.push(...links);
       if (!kind.startsWith('h') && current.status !== 'unmarked') current = undefined;
     }
@@ -78,6 +86,7 @@ export function auditSpecification(blocks: Passage[], add: Issue) {
   for (const { id, type, body } of records) {
     const rule = rules.get(id);
     if (!rule) { add('spec.orphan', id, 'No rule matches this ' + type + '.'); continue; }
+    if (importCue.test(body)) rule.importRule = true;
     if (type === 'decision') {
       rule.decisions++;
       if (!body.includes('?')) add('spec.question', id, 'State the question and how the answer changes the test.', 'review');
