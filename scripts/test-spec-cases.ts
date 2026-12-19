@@ -48,3 +48,35 @@ test('review ambiguous prose even without a case file', () => {
   assert.ok(!cues('The sample run does not prove delivery.').includes('spec.sample'));
   assert.ok(!cues('Ticket LIB-3 specifies one entry.').includes('spec.implementation'));
 });
+
+test('a decision must cover the tested condition, and only a decision can supply it', () => {
+  const source = {kind:'decision',ref:'Loan policy §2',claim:'Deny the loan',condition:'card expired'};
+  const rule = {status:'confirmed',sources:[source]};
+  assert.deepEqual(issues(rule), ['case.condition']);
+  assert.deepEqual(issues({...rule,testCondition:' CARD EXPIRED '}), []);
+  assert.deepEqual(issues({...rule,sources:[source,{...source,kind:'draft',condition:'item reserved'}],
+    testCondition:'item reserved'}), ['case.scope']);
+  const report = auditEditorial('FR-1 · Confirmed. Deny the loan.','md',profile,
+    {rules:[{...base,...rule,testCondition:'private trigger'}]});
+  assert.ok(report.findings.some(f=>f.rule==='case.scope'));
+  assert.ok(!JSON.stringify(report).includes('private trigger'));
+});
+test('missing import details cannot be hidden by dropping the import block or rule', () => {
+  assert.deepEqual(issues({importRule:true}), ['case.import']);
+  assert.deepEqual(issues({sources:[{...base.sources[0],claim:'Import library cards'}]}), ['case.import']);
+  const input='FR-1 · Proposed. Reload books.\n\nTest FR-1. Given two rows, when we import the catalog, then show two books.\n\nFR-2 · Confirmed. Reserve books.\n\nFR-3 · Open. Which import runs?';
+  const found=auditEditorial(input,'md',profile,caseExample).findings;
+  assert.ok(found.some(f=>f.rule==='case.import' && f.location==='FR-1'));
+  assert.deepEqual(found.filter(f=>f.rule==='case.uncovered').map(f=>f.location),['FR-2','FR-3']);
+});
+test('formatting alone does not differentiate observable results', () => {
+  assert.deepEqual(issues({cases:base.cases.map(c=>({...c,alternative:'Result: '+c.expected+'.'}))}), ['case.indistinguishable']);
+  assert.deepEqual(issues({import:{defaultMode:'one',selectedMode:'all',access:'staff',
+    loadedRecord:'two rows',visibleResult:'Stored record: two rows'}}), ['case.import']);
+});
+test('requests for confirmation do not assert a successful rehearsal', () => {
+  const flagged=(s:string)=>auditEditorial(s,'md',profile).findings.some(f=>f.rule==='spec.sample');
+  assert.equal(flagged('The sample run covered one branch. Confirm whether the others can join.'),false);
+  assert.equal(flagged('Confirm the dry run settings.'),false);
+  assert.equal(flagged('The dry run confirms the rollout. Confirm whether all branches can join.'),true);
+});

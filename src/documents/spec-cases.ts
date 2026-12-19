@@ -16,11 +16,19 @@ export const caseExample = {
 };
 
 type Issue = (rule: string, location: string, message: string, severity?: 'error' | 'review') => void;
-type Trace = { id: string; status: string };
+type Trace = { id: string; status: string; importRule?: boolean };
 type Obj = Record<string, unknown>;
 const object = (x: unknown): x is Obj => !!x && typeof x === 'object' && !Array.isArray(x);
 const filled = (x: unknown): x is string => typeof x === 'string' && !!x.trim();
 const equal = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+// Strip presentation labels only. Semantic equivalence still needs a reader.
+function resultKey(value: string) {
+  return value.trim().toLowerCase().replace(/\s+/g, ' ')
+    .replace(/^(?:(?:expected(?: result)?|alternative|result|outcome|stored record|loaded record|visible result)\s*:\s*)+/, '')
+    .replace(/[.!]$/, '').trim();
+}
+
+export const importCue = /\b(?:imports?|imported|importing|migrations?|migrat(?:e|es|ed|ing)|bulk load)\b/i;
 const kinds = ['decision', 'ticket', 'draft', 'guide', 'observation', 'sample'];
 const scalar = (x: unknown) => filled(x) || typeof x === 'number' || typeof x === 'boolean';
 
@@ -48,6 +56,14 @@ export function checkCases(input: unknown, add: Issue, trace?: Trace[]) {
     else {
       if (status === 'confirmed' && !sources.some(s => s.kind === 'decision'))
         issue('authority', 'Identify the approval record for the rule. A sample or ticket alone cannot confirm it.');
+      if (status === 'confirmed' && sources.some(s => s.kind === 'decision')) {
+        const decisions = sources.filter(s => s.kind === 'decision' && filled(s.condition));
+        const test = rule.testCondition;
+        if (!decisions.length || !filled(test))
+          issue('condition', 'Record the governing decision condition and the test condition independently.');
+        else if (!decisions.some(s => equal(s.condition, test)))
+          issue('scope', 'The test and the cited decision use different conditions. Verify the trigger or split out the unsettled case.');
+      }
       if (sources.some(s => s.kind === 'sample' && !filled(s.limits)))
         issue('limits', 'Name the untested inputs, access limits or unknown settings of the sample.');
       if (rule.conflict === true && (new Set(sources.map(s => s.ref.trim())).size < 2 || !filled(rule.resolution)))
@@ -57,10 +73,14 @@ export function checkCases(input: unknown, add: Issue, trace?: Trace[]) {
       issue('conflict', 'Set conflict to true or false.');
     if (status !== 'confirmed' && (!filled(rule.question) || !rule.question.includes('?')))
       issue('question', 'Record the outstanding choice as a question.');
-    if (rule.import !== undefined) {
+    const importEvidence = Array.isArray(sources) && sources.some(s =>
+      object(s) && filled(s.claim) && importCue.test(s.claim));
+    if (rule.import !== undefined || rule.importRule === true || match?.importRule ||
+        importEvidence || (filled(rule.question) && importCue.test(rule.question))) {
       const m = rule.import;
       if (!object(m) || !filled(m.defaultMode) || !filled(m.selectedMode) || !filled(m.access) ||
-          !filled(m.loadedRecord) || !filled(m.visibleResult) || equal(m.loadedRecord, m.visibleResult))
+          !filled(m.loadedRecord) || !filled(m.visibleResult) || !resultKey(m.loadedRecord) ||
+          !resultKey(m.visibleResult) || resultKey(m.loadedRecord) === resultKey(m.visibleResult))
         issue('import', 'Specify default and selected modes, verification access, the loaded record and a separate user result.');
     }
     // Open decisions can stay unresolved without manufacturing an expected result.
@@ -93,11 +113,17 @@ export function checkCases(input: unknown, add: Issue, trace?: Trace[]) {
         else if (keys.filter(k => inputs[k] !== last![k]).length !== 1)
           issue('change', label + 'Change exactly one input from the preceding case.');
       }
-      if (!equal(c.expected, c.alternative)) distinguishable = true;
+      const expected = resultKey(c.expected), alternative = resultKey(c.alternative);
+      if (!expected || !alternative) issue('shape', label + 'Describe both outcomes after the labels.');
+      else if (expected !== alternative) distinguishable = true;
       last = inputs;
     }
     if (!distinguishable)
       issue('indistinguishable', 'Both implementations give the same results. Expose a difference before testing exclusions or fallback.');
+  }
+  for (const item of trace ?? []) {
+    if (!ids.has(item.id) && (item.status === 'confirmed' || item.importRule))
+      add('case.uncovered', item.id, 'Include this confirmed or import rule in the private case file.');
   }
   return [...ids];
 }
